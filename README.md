@@ -32,6 +32,10 @@ O foco é responder, mês a mês: quanto entra, quanto sai, o que já foi pago e
 
 ![Rendas e contas do mês no Soma, com campos de valor e marcação de pago](docs/screenshots/rendas-e-contas.png)
 
+![Lançamento rápido com IA reconhecendo automaticamente o cartão Nubank cadastrado no mês](docs/screenshots/lancamento-ia.png)
+
+![Diagnóstico mensal sob demanda gerado pela Gemini API a partir dos totais e parcelas](docs/screenshots/diagnostico-ia.png)
+
 ## Tecnologias
 
 React 18 · Vite 5 · Tailwind CSS 3 · Supabase (Auth, PostgreSQL + RLS, Edge Functions) · Google Gemini API (Structured Outputs) · Node test runner · GitHub Actions e GitHub Pages
