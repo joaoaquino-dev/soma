@@ -1,13 +1,14 @@
 import { applyBRLMask, parseBRLMask } from '../utils/currency';
 
 export default function MoneyInput({ value, onChange, label, className = '', ...props }) {
+  const safe = Number.isFinite(value) ? value : 0;
   return (
     <input
       {...props}
       aria-label={label}
       type="text"
       inputMode="numeric"
-      value={value.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+      value={safe.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
       onFocus={event => event.target.select()}
       onChange={event => {
         const next = parseBRLMask(applyBRLMask(event.target.value));

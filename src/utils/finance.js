@@ -1,6 +1,9 @@
 export const emptyMonth = () => ({ version: 2, income: [], expense: [] });
 export const EXPENSE_TYPES = { fixed: 'Fixa', variable: 'Variável', installment: 'Parcelada', card: 'Cartão', once: 'Só neste mês' };
-export const money = value => Math.round((value + Number.EPSILON) * 100) / 100;
+export const money = value => {
+  if (!Number.isFinite(value)) return 0;
+  return (Math.sign(value) * Math.round((Math.abs(value) + Number.EPSILON) * 100)) / 100 || 0;
+};
 export function monthKey(date = new Date()) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
 }
@@ -8,7 +11,6 @@ export function shiftMonth(month, offset) {
   const [year, number] = month.split('-').map(Number);
   return monthKey(new Date(year, number - 1 + offset, 1));
 }
-export const previousMonth = month => shiftMonth(month, -1);
 export function monthLabel(month) {
   const [year, number] = month.split('-').map(Number);
   return new Date(year, number - 1, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
@@ -98,6 +100,6 @@ export function forecastInstallments(data, month, count = 6) {
     const offset = i + 1;
     const active = parcels.filter(p => p.current + offset <= p.total);
     const total = money(active.reduce((sum, p) => sum + p.value, 0));
-    return { month: shiftMonth(month, offset), total, freed: money(current - total), ending: parcels.filter(p => p.current + offset === p.total).map(p => p.name) };
+    return { month: shiftMonth(month, offset), total, freed: money(current - total), ending: parcels.filter(p => p.current + offset === p.total).map(p => p.name).filter(Boolean) };
   });
 }

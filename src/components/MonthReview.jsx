@@ -3,9 +3,11 @@ import { monthLabel, newRow, prepareNextMonth, totals } from '../utils/finance';
 import { formatBRL } from '../utils/currency';
 import TransactionTable from './TransactionTable';
 
-export default function MonthReview({ source, sourceMonth, targetMonth, onClose, onCreate, busy, error }) {
+export default function MonthReview({ source, sourceMonth, targetMonth, onClose, onCreate }) {
   const dialog = useRef(null);
   const [draft, setDraft] = useState(() => prepareNextMonth(source));
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
   const summary = totals(draft);
   const ended = source.expense.filter(
     row => row.type === 'once' || (row.type === 'installment' && row.installment.current === row.installment.total)
@@ -37,7 +39,7 @@ export default function MonthReview({ source, sourceMonth, targetMonth, onClose,
       aria-labelledby="review-title"
       onCancel={event => {
         event.preventDefault();
-        if (!busy) onClose();
+        if (!submitting) onClose();
       }}
       className="rounded-3xl p-0 w-[calc(100%-1.5rem)] max-w-5xl max-h-[92dvh] bg-[#f4f7f5] border border-slate-200/90 shadow-2xl backdrop:bg-slate-900/50 backdrop:backdrop-blur-xs overflow-hidden"
     >
@@ -58,7 +60,7 @@ export default function MonthReview({ source, sourceMonth, targetMonth, onClose,
           <button
             type="button"
             aria-label="Fechar revisão"
-            disabled={busy}
+            disabled={submitting}
             onClick={onClose}
             className="w-9 h-9 rounded-full bg-white border border-slate-200 text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center font-bold text-base transition-colors shrink-0"
           >
@@ -100,7 +102,7 @@ export default function MonthReview({ source, sourceMonth, targetMonth, onClose,
         </div>
 
         {/* Tabelas de revisão */}
-        <fieldset disabled={busy} className="grid grid-cols-1 gap-4 min-w-0">
+        <fieldset disabled={submitting} className="grid grid-cols-1 gap-4 min-w-0">
           {['income', 'expense'].map(kind => (
             <TransactionTable
               key={kind}
@@ -122,11 +124,10 @@ export default function MonthReview({ source, sourceMonth, targetMonth, onClose,
           </p>
         )}
 
-        {/* Rodapé Fixo */}
         <div className="sticky bottom-0 bg-[#f4f7f5] border-t border-slate-200/80 pt-3 pb-1 flex flex-wrap gap-2.5 justify-end">
           <button
             type="button"
-            disabled={busy}
+            disabled={submitting}
             className="btn-secondary text-xs sm:text-sm py-2.5 px-4 font-semibold"
             onClick={onClose}
           >
@@ -134,11 +135,19 @@ export default function MonthReview({ source, sourceMonth, targetMonth, onClose,
           </button>
           <button
             type="button"
-            disabled={busy}
+            disabled={submitting}
             className="btn-primary text-xs sm:text-sm py-2.5 px-5 font-bold shadow-sm"
-            onClick={() => onCreate(draft)}
+            onClick={async () => {
+              setSubmitting(true);
+              setError('');
+              const result = await onCreate(draft);
+              if (result && !result.ok) {
+                setError(result.error || 'Não foi possível criar o mês. Tente novamente.');
+                setSubmitting(false);
+              }
+            }}
           >
-            {busy ? 'Criando…' : 'Confirmar e criar mês'}
+            {submitting ? 'Criando…' : 'Confirmar e criar mês'}
           </button>
         </div>
       </div>

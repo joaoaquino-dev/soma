@@ -1,13 +1,19 @@
 import { useState } from 'react';
 import { formatBRL } from '../utils/currency';
-import { EXPENSE_TYPES, dueDate, dueStatus, effectiveIncome, installmentTotal, money } from '../utils/finance';
+import { EXPENSE_TYPES, dueDate, dueStatus, money } from '../utils/finance';
 import MoneyInput from './MoneyInput';
+import TransactionDrawer from './TransactionDrawer';
 
 export default function TransactionTable({ kind, rows, total, month, onAdd, onUpdate, onDelete, reviewing = false }) {
   const income = kind === 'income';
   const [filter, setFilter] = useState('all');
+  const [typeFilter, setTypeFilter] = useState('all');
+
+  const fixedTotal = income ? 0 : money(rows.filter(r => r.type === 'fixed').reduce((s, r) => s + r.value, 0));
+  const cardTotal = income ? 0 : money(rows.filter(r => r.type === 'card').reduce((s, r) => s + r.value, 0));
 
   const shown = rows.filter(row => {
+    if (!income && typeFilter !== 'all' && row.type !== typeFilter) return false;
     if (filter === 'all') return true;
     if (filter === 'done') return income ? row.received : row.paid;
     if (filter === 'late') return !!dueStatus(row, month);
@@ -16,27 +22,53 @@ export default function TransactionTable({ kind, rows, total, month, onAdd, onUp
 
   return (
     <section className="bg-white border border-slate-200/90 rounded-2xl overflow-hidden shadow-xs self-start">
-      {/* Cabeçalho Alviverde da Seção */}
-      <div className="px-4 py-3.5 border-b border-slate-100 bg-[#f0f7f3]/60 flex flex-wrap gap-2 items-center justify-between">
-        <h2 className="font-bold text-[#003e22] flex items-center gap-2 text-sm sm:text-base">
-          <span className={`w-2.5 h-2.5 rounded-full ${income ? 'bg-[#006437]' : 'bg-rose-500'}`} />
-          {income ? 'Rendas e Entradas' : 'Contas e Cartões'}
+      <div className="px-3.5 py-2.5 border-b border-slate-100 bg-palmeiras-50/70 flex flex-wrap gap-2 items-center justify-between">
+        <h2 className="font-bold text-palmeiras-800 flex items-center gap-2 text-sm">
+          <span className={`w-2 h-2 rounded-full ${income ? 'bg-palmeiras-600' : 'bg-rose-500'}`} />
+          {income ? 'Rendas' : 'Contas e Cartões'}
           <span className="text-xs font-normal text-slate-400">({rows.length})</span>
         </h2>
-        <span className="text-sm font-bold tabular-nums text-[#003e22] bg-white px-2.5 py-1 rounded-lg border border-[#bde1cc]/80 shadow-2xs">
+        <span className="text-sm font-bold tabular-nums text-palmeiras-800 bg-white px-2.5 py-0.5 rounded-lg border border-palmeiras-200/80">
           {formatBRL(total)}
         </span>
       </div>
 
-      {/* Seletor de Filtro */}
+      {!income && rows.length > 0 && (fixedTotal > 0 || cardTotal > 0) && (
+        <div className="px-3.5 py-1.5 border-b border-slate-100 bg-slate-50/60 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-500 tabular-nums">
+          {fixedTotal > 0 && (
+            <span>Fixas: <strong className="text-slate-700">{formatBRL(fixedTotal)}</strong></span>
+          )}
+          {cardTotal > 0 && (
+            <span>Cartões: <strong className="text-slate-700">{formatBRL(cardTotal)}</strong></span>
+          )}
+          {total - fixedTotal - cardTotal > 0 && (
+            <span>Outras: <strong className="text-slate-700">{formatBRL(money(total - fixedTotal - cardTotal))}</strong></span>
+          )}
+        </div>
+      )}
+
       {!reviewing && rows.length > 0 && (
-        <div className="px-4 py-2 border-b border-slate-100 flex items-center justify-between text-xs text-slate-500">
-          <span className="font-medium text-slate-600">Filtrar:</span>
+        <div className="px-3.5 py-2 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+          {!income ? (
+            <select
+              aria-label="Filtrar por tipo de despesa"
+              value={typeFilter}
+              onChange={e => setTypeFilter(e.target.value)}
+              className="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs text-slate-700 focus:bg-white"
+            >
+              <option value="all">Todos os tipos</option>
+              {Object.entries(EXPENSE_TYPES).map(([val, label]) => (
+                <option key={val} value={val}>{label}</option>
+              ))}
+            </select>
+          ) : (
+            <span className="font-medium text-slate-600">Filtrar:</span>
+          )}
           <select
             aria-label={`Filtrar ${income ? 'rendas' : 'despesas'}`}
             value={filter}
             onChange={e => setFilter(e.target.value)}
-            className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-xs text-slate-700 focus:bg-white"
+            className="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs text-slate-700 focus:bg-white"
           >
             <option value="all">Todas ({rows.length})</option>
             <option value="pending">{income ? 'A receber' : 'A pagar'}</option>
@@ -46,14 +78,12 @@ export default function TransactionTable({ kind, rows, total, month, onAdd, onUp
         </div>
       )}
 
-      {/* Lista Vazia */}
       {!shown.length && (
-        <div className="p-8 text-center text-slate-400 text-sm">
-          {rows.length ? 'Nenhum lançamento com este filtro.' : 'Nenhum lançamento adicionado neste mês.'}
+        <div className="p-6 text-center text-slate-400 text-xs sm:text-sm">
+          {rows.length ? 'Nenhum lançamento com este filtro.' : 'Nenhum lançamento neste mês.'}
         </div>
       )}
 
-      {/* Linhas */}
       <div className="divide-y divide-slate-100">
         {shown.map(row => (
           <Row
@@ -68,17 +98,17 @@ export default function TransactionTable({ kind, rows, total, month, onAdd, onUp
         ))}
       </div>
 
-      {/* Botão Inferior de Adicionar */}
-      <div className="p-3 border-t border-slate-100 bg-[#f0f7f3]/40">
+      <div className="p-2.5 border-t border-slate-100 bg-palmeiras-50/40">
         <button
           type="button"
-          className="btn-secondary w-full flex items-center justify-center gap-1.5 font-semibold text-[#006437] hover:border-[#006437]/40 transition-colors"
+          className="btn-secondary w-full flex items-center justify-center gap-1.5 text-xs font-semibold text-palmeiras-600 hover:border-palmeiras-600/40 transition-colors"
           onClick={() => {
             setFilter('all');
+            setTypeFilter('all');
             onAdd();
           }}
         >
-          <span className="text-base font-bold leading-none">+</span> Adicionar {income ? 'renda' : 'despesa'}
+          <span className="text-sm font-bold leading-none">+</span> Adicionar {income ? 'renda' : 'despesa'}
         </button>
       </div>
     </section>
@@ -93,12 +123,11 @@ function Row({ row, income, month, onUpdate, onDelete, reviewing }) {
 
   return (
     <article
-      className={`p-3 sm:px-4 sm:py-3.5 transition-all duration-200 ${
-        done ? 'bg-slate-50/70' : 'hover:bg-[#f0f7f3]/25'
+      className={`px-3 py-2.5 sm:px-3.5 transition-colors ${
+        done ? 'bg-slate-50/70' : 'hover:bg-palmeiras-50/25'
       }`}
     >
-      <div className="flex items-center gap-2.5 sm:gap-3">
-        {/* Checkbox moderno com fundo Verde Palmeiras ao marcar */}
+      <div className="flex items-center gap-2">
         {!reviewing && (
           <button
             type="button"
@@ -113,21 +142,20 @@ function Row({ row, income, month, onUpdate, onDelete, reviewing }) {
                 onUpdate({ paid: !row.paid });
               }
             }}
-            className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 border transition-all active:scale-90 ${
+            className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 border transition-all active:scale-90 ${
               done
-                ? 'bg-[#006437] border-[#006437] text-white shadow-xs'
-                : 'border-slate-300 bg-white hover:border-[#006437]'
+                ? 'bg-palmeiras-600 border-palmeiras-600 text-white'
+                : 'border-slate-300 bg-white hover:border-palmeiras-600'
             }`}
           >
             {done && (
-              <svg className="w-3.5 h-3.5 stroke-[3]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg className="w-3 h-3 stroke-[3]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
               </svg>
             )}
           </button>
         )}
 
-        {/* Nome do item e Badges com bolinhas coloridas (sem ícones gráficos) */}
         <div className="flex-1 min-w-0">
           <input
             aria-label="Descrição"
@@ -135,72 +163,62 @@ function Row({ row, income, month, onUpdate, onDelete, reviewing }) {
             value={row.name}
             placeholder={income ? 'Ex.: Salário' : 'Ex.: Conta de luz ou Cartão'}
             onChange={e => onUpdate({ name: e.target.value })}
-            className={`w-full min-w-0 bg-transparent py-0.5 text-sm sm:text-base font-medium rounded outline-none transition-all ${
+            className={`w-full min-w-0 bg-transparent py-0.5 text-sm font-medium rounded outline-none ${
               done ? 'line-through text-slate-400 decoration-slate-300' : 'text-slate-800'
-            } focus:bg-[#f0f7f3] px-1`}
+            } focus:bg-palmeiras-50 px-1`}
           />
 
-          <div className="flex flex-wrap items-center gap-1.5 mt-0.5 px-1">
-            {/* Status de Vencimento / Pagamento com bolinhas de cor puras */}
+          <div className="flex flex-wrap items-center gap-1 mt-0.5 px-1">
             {status === 'Atrasado' ? (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
-                <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
+              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
                 Vencida
               </span>
             ) : status === 'Vence hoje' ? (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping" />
+              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
                 Vence hoje
               </span>
             ) : done ? (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#f0f7f3] text-[#006437] border border-[#bde1cc]">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#006437]" />
+              <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-palmeiras-50 text-palmeiras-600 border border-palmeiras-200">
                 {income ? 'Recebido' : 'Pago'}
               </span>
             ) : null}
 
-            {/* Tipo */}
-            <span className="inline-flex items-center text-[11px] text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">
+            <span className="inline-flex items-center text-[10px] text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">
               {income ? (row.recurring ? 'Recorrente' : 'Só neste mês') : EXPENSE_TYPES[row.type]}
             </span>
 
-            {/* Parcela */}
             {!income && row.type === 'installment' && row.installment && (
-              <span className="inline-flex items-center text-[11px] font-mono font-medium text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded-md">
+              <span className="inline-flex items-center text-[10px] font-mono font-medium text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded">
                 {row.installment.current}/{row.installment.total}
               </span>
             )}
 
-            {/* Vencimento */}
             {date && !done && (
-              <span className="text-[11px] text-slate-400">
-                {income ? 'dia' : 'vence dia'} {date.slice(8)}
+              <span className="text-[10px] text-slate-400">
+                {income ? 'dia' : 'vence'} {date.slice(8)}
               </span>
             )}
           </div>
         </div>
 
-        {/* Input de Valor */}
-        <div className="w-24 sm:w-32 shrink-0">
+        <div className="w-24 sm:w-28 shrink-0">
           <MoneyInput
             label={`Valor de ${row.name || 'item'}`}
             value={row.value}
             onChange={value => onUpdate({ value })}
-            className={`transition-opacity ${done ? 'opacity-60' : ''}`}
+            className={`py-1.5 px-2 text-xs sm:text-sm ${done ? 'opacity-60' : ''}`}
           />
         </div>
 
-        {/* Botão de abrir Drawer / Detalhes */}
         <button
           type="button"
           aria-label={`Detalhes de ${row.name || 'item'}`}
           onClick={() => setShowDrawer(true)}
-          className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-[#006437] hover:bg-[#f0f7f3] transition-colors shrink-0 text-base font-bold"
+          className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-palmeiras-600 hover:bg-palmeiras-50 transition-colors shrink-0 text-base font-bold"
         >
           ⋯
         </button>
 
-        {/* Botão de Excluir */}
         <button
           type="button"
           aria-label={`Remover ${row.name || 'item'}`}
@@ -209,33 +227,31 @@ function Row({ row, income, month, onUpdate, onDelete, reviewing }) {
               onDelete();
             }
           }}
-          className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-300 hover:text-rose-600 hover:bg-rose-50 transition-colors shrink-0 text-lg leading-none"
+          className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-300 hover:text-rose-600 hover:bg-rose-50 transition-colors shrink-0 text-base leading-none"
         >
           ×
         </button>
       </div>
 
-      {/* Se for renda e já foi recebida, exibe campo do recebido real */}
       {income && row.received && !reviewing && (
-        <div className="mt-2.5 ml-8 sm:ml-9 bg-[#f0f7f3] border border-[#bde1cc] rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="mt-2 ml-7 bg-palmeiras-50 border border-palmeiras-200 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <p className="text-xs font-semibold text-[#00502c]">Valor recebido real (R$)</p>
-            <p className="text-[11px] text-[#006437]">Previsão original mantida: {formatBRL(row.value)}</p>
+            <p className="text-xs font-semibold text-palmeiras-700">Recebido real (R$)</p>
+            <p className="text-[10px] text-palmeiras-600">Previsto: {formatBRL(row.value)}</p>
           </div>
-          <div className="w-32">
+          <div className="w-28">
             <MoneyInput
               label={`Recebido real de ${row.name}`}
               value={row.actual ?? row.value}
               onChange={actual => onUpdate({ actual })}
-              className="bg-white text-right"
+              className="bg-white text-right py-1 px-2 text-xs sm:text-sm"
             />
           </div>
         </div>
       )}
 
-      {/* Bottom Sheet Modal para edição detalhada no celular */}
       {showDrawer && (
-        <DrawerModal
+        <TransactionDrawer
           row={row}
           income={income}
           onClose={() => setShowDrawer(false)}
@@ -247,346 +263,5 @@ function Row({ row, income, month, onUpdate, onDelete, reviewing }) {
         />
       )}
     </article>
-  );
-}
-
-function DrawerModal({ row, income, onClose, onUpdate, onDelete }) {
-  const [addingParcel, setAddingParcel] = useState(false);
-  const [parcelAmount, setParcelAmount] = useState(0);
-
-  function setType(type) {
-    if (
-      row.type === 'card' &&
-      row.installments.length &&
-      type !== 'card' &&
-      !window.confirm('Mudar o tipo remove o detalhamento das parcelas deste cartão. O total será mantido. Continuar?')
-    ) return;
-
-    onUpdate({
-      type,
-      installments: type === 'card' ? row.installments : [],
-      ...(type === 'installment' ? { installment: row.installment || { current: 1, total: 1 } } : {})
-    });
-  }
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div
-        className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs transition-opacity"
-        onClick={onClose}
-      />
-
-      <div className="relative w-full max-w-lg bg-white rounded-t-3xl sm:rounded-2xl p-5 sm:p-6 shadow-2xl max-h-[85vh] overflow-y-auto z-10 animate-in slide-in-from-bottom duration-200">
-        <div className="w-12 h-1.5 bg-slate-200 rounded-full mx-auto mb-4 sm:hidden" />
-
-        <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
-          <div>
-            <h3 className="font-bold text-[#003e22] text-base">
-              Configurações: {row.name || 'Sem nome'}
-            </h3>
-            <p className="text-xs text-slate-400">Repetição, vencimento e compras parceladas</p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center font-bold text-sm"
-          >
-            ✕
-          </button>
-        </div>
-
-        <div className="space-y-4">
-          {/* Tipo e Recorrência */}
-          {income ? (
-            <label className="flex items-center gap-3 p-3 bg-[#f0f7f3] rounded-xl cursor-pointer">
-              <input
-                type="checkbox"
-                checked={row.recurring}
-                onChange={e => onUpdate({ recurring: e.target.checked })}
-                className="w-4 h-4 accent-[#006437] rounded"
-              />
-              <span className="text-sm font-medium text-[#003e22]">
-                Repetir esta renda automaticamente no próximo mês
-              </span>
-            </label>
-          ) : (
-            <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">Como esta despesa continua?</label>
-              <select
-                value={row.type}
-                onChange={e => setType(e.target.value)}
-                className="field bg-slate-50 border border-slate-200 text-sm rounded-xl"
-              >
-                {Object.entries(EXPENSE_TYPES).map(([val, label]) => (
-                  <option key={val} value={val}>{label}</option>
-                ))}
-              </select>
-            </div>
-          )}
-
-          {/* Dia de Vencimento */}
-          <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">
-              {income ? 'Dia do recebimento' : 'Dia do vencimento'} (opcional)
-            </label>
-            <input
-              type="number"
-              min="1"
-              max="31"
-              inputMode="numeric"
-              value={row.dueDay ?? ''}
-              onChange={e => onUpdate({ dueDay: e.target.value === '' ? null : Number(e.target.value) })}
-              placeholder="Ex.: 10"
-              className="field bg-slate-50 border border-slate-200 text-sm rounded-xl"
-            />
-          </div>
-
-          {/* Parcelamento de despesa única */}
-          {!income && row.type === 'installment' && (
-            <div className="p-3 bg-slate-50 border border-slate-200/80 rounded-xl space-y-3">
-              <p className="text-xs font-semibold text-slate-700">Controle de parcelas</p>
-              <ParcelFields
-                value={row.installment || { current: 1, total: 1 }}
-                onChange={installment => onUpdate({ installment })}
-              />
-              <p className="text-[11px] text-slate-500">
-                O valor principal acima é de uma parcela deste mês, e não da compra inteira.
-              </p>
-            </div>
-          )}
-
-          {/* Detalhamento de Cartão de Crédito */}
-          {!income && row.type === 'card' && (
-            <div className="space-y-3 border-t border-slate-100 pt-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-slate-700">Compras no cartão</span>
-                <span className="text-xs text-slate-500">
-                  Parcelas: {formatBRL(installmentTotal(row))}
-                </span>
-              </div>
-
-              <div>
-                <button
-                  type="button"
-                  className="text-xs font-semibold text-[#006437] hover:underline"
-                  onClick={() => setAddingParcel(!addingParcel)}
-                >
-                  {addingParcel ? 'Cancelar soma' : '+ Somar compra avulsa na fatura'}
-                </button>
-                {addingParcel && (
-                  <form
-                    onSubmit={e => {
-                      e.preventDefault();
-                      if (parcelAmount > 0 && row.value + parcelAmount <= 999999999) {
-                        onUpdate({ value: money(row.value + parcelAmount) });
-                        setAddingParcel(false);
-                        setParcelAmount(0);
-                      }
-                    }}
-                    className="flex gap-2 items-center mt-2"
-                  >
-                    <MoneyInput
-                      autoFocus
-                      label="Valor da compra"
-                      value={parcelAmount}
-                      onChange={setParcelAmount}
-                      className="text-sm bg-white"
-                    />
-                    <button type="submit" className="btn-primary text-xs py-2 px-3">
-                      Somar
-                    </button>
-                  </form>
-                )}
-              </div>
-
-              <CardInstallments row={row} onUpdate={onUpdate} />
-            </div>
-          )}
-
-          {!income && row.type === 'variable' && (
-            <p className="text-xs text-slate-500">O valor deste mês será sugerido como previsão para o próximo.</p>
-          )}
-        </div>
-
-        <div className="mt-6 pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={() => {
-              if (window.confirm(`Remover "${row.name || 'este item'}" deste mês?`)) {
-                onDelete();
-              }
-            }}
-            className="text-xs text-rose-600 hover:text-rose-800 font-medium py-2 px-3 rounded-lg hover:bg-rose-50"
-          >
-            Excluir lançamento
-          </button>
-          <button
-            type="button"
-            onClick={onClose}
-            className="btn-primary py-2 px-5 text-sm"
-          >
-            Concluir
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function ParcelFields({ value, onChange }) {
-  return (
-    <div className="grid grid-cols-2 gap-2">
-      <label className="text-xs text-slate-500">
-        Parcela atual
-        <input
-          type="number"
-          inputMode="numeric"
-          min="1"
-          max="600"
-          value={value.current}
-          onChange={e => onChange({ ...value, current: Number(e.target.value) })}
-          className="field mt-1 text-sm bg-white"
-        />
-      </label>
-      <label className="text-xs text-slate-500">
-        Total de parcelas
-        <input
-          type="number"
-          inputMode="numeric"
-          min="1"
-          max="600"
-          value={value.total}
-          onChange={e => onChange({ ...value, total: Number(e.target.value) })}
-          className="field mt-1 text-sm bg-white"
-        />
-      </label>
-    </div>
-  );
-}
-
-function CardInstallments({ row, onUpdate }) {
-  const [draft, setDraft] = useState(null);
-  const [error, setError] = useState('');
-  const [includeInTotal, setIncludeInTotal] = useState(false);
-
-  function add(e) {
-    e.preventDefault();
-    if (
-      !draft.name.trim() ||
-      draft.value <= 0 ||
-      !Number.isInteger(draft.current) ||
-      !Number.isInteger(draft.total) ||
-      draft.current < 1 ||
-      draft.total < draft.current ||
-      draft.total > 600 ||
-      (includeInTotal && row.value + draft.value > 999999999)
-    ) {
-      setError('Preencha a descrição, valor e parcelas válidas (máximo 600).');
-      return;
-    }
-    const updated = { ...draft, name: draft.name.trim(), id: draft.id || crypto.randomUUID() };
-    onUpdate({
-      installments: draft.id
-        ? row.installments.map(p => (p.id === draft.id ? updated : p))
-        : [...row.installments, updated],
-      ...(!draft.id && includeInTotal ? { value: money(row.value + draft.value) } : {})
-    });
-    setDraft(null);
-    setError('');
-  }
-
-  return (
-    <div className="space-y-2">
-      <p className="text-[11px] text-slate-500">
-        As parcelas cadastradas abaixo já compõem o valor total da fatura.
-      </p>
-
-      {row.installments.map(p => (
-        <div key={p.id} className="flex justify-between items-center bg-slate-50 rounded-xl p-2.5 border border-slate-100">
-          <div className="min-w-0">
-            <p className="text-xs font-medium text-slate-800 break-words">{p.name}</p>
-            <p className="text-[11px] text-slate-500">
-              {p.current}/{p.total} · {formatBRL(p.value)}
-              {p.current === p.total ? ' · última' : ''}
-            </p>
-          </div>
-          <div className="flex items-center gap-1 shrink-0">
-            <button
-              type="button"
-              className="text-xs text-[#006437] font-semibold px-2 py-1 hover:underline"
-              onClick={() => {
-                setDraft({ ...p });
-                setIncludeInTotal(false);
-                setError('');
-              }}
-            >
-              Editar
-            </button>
-            <button
-              type="button"
-              className="text-slate-400 hover:text-rose-600 px-2 py-1 text-sm"
-              onClick={() => {
-                if (window.confirm('Remover este detalhamento? O total da fatura não será alterado.')) {
-                  onUpdate({ installments: row.installments.filter(item => item.id !== p.id) });
-                }
-              }}
-            >
-              ×
-            </button>
-          </div>
-        </div>
-      ))}
-
-      {!draft ? (
-        <button
-          type="button"
-          onClick={() => {
-            setDraft({ name: '', value: 0, current: 1, total: 2 });
-            setIncludeInTotal(false);
-            setError('');
-          }}
-          className="w-full py-2 text-xs text-[#006437] font-semibold border border-dashed border-[#006437]/30 rounded-xl hover:bg-[#f0f7f3]"
-        >
-          + Cadastrar compra parcelada neste cartão
-        </button>
-      ) : (
-        <form onSubmit={add} className="p-3 border rounded-xl bg-slate-50 space-y-3">
-          <input
-            autoFocus
-            required
-            value={draft.name}
-            onChange={e => setDraft({ ...draft, name: e.target.value })}
-            placeholder="Ex.: Máquina de lavar"
-            className="field text-sm bg-white"
-          />
-          <MoneyInput
-            label="Valor de cada parcela"
-            value={draft.value}
-            onChange={value => setDraft({ ...draft, value })}
-            className="bg-white text-sm"
-          />
-          <ParcelFields value={draft} onChange={setDraft} />
-          {!draft.id && (
-            <label className="flex items-center gap-2 text-xs text-slate-600">
-              <input
-                type="checkbox"
-                checked={includeInTotal}
-                onChange={e => setIncludeInTotal(e.target.checked)}
-              />
-              Somar esta parcela à fatura atual
-            </label>
-          )}
-          {error && <p className="text-xs text-rose-600">{error}</p>}
-          <div className="flex gap-2">
-            <button type="submit" className="btn-primary text-xs py-1.5 px-3">
-              {draft.id ? 'Atualizar parcela' : 'Adicionar parcela'}
-            </button>
-            <button type="button" onClick={() => { setDraft(null); setError(''); }} className="btn-secondary text-xs py-1.5 px-3">
-              Cancelar
-            </button>
-          </div>
-        </form>
-      )}
-    </div>
   );
 }

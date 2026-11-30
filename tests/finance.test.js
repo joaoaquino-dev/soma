@@ -1,9 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { previousMonth, normalizeData } from '../src/utils/finance.js';
-import { applyBRLMask, parseBRLMask } from '../src/utils/currency.js';
+import { shiftMonth, normalizeData, money } from '../src/utils/finance.js';
+import { applyBRLMask, parseBRLMask, formatBRL } from '../src/utils/currency.js';
 test('mês anterior cruza o ano sem perder histórico', () => {
-  assert.equal(previousMonth('2027-01'), '2026-12');
+  assert.equal(shiftMonth('2027-01', -1), '2026-12');
+});
+test('arredondamento monetário preserva negativos e formatação tolera valores inválidos', () => {
+  assert.equal(money(1.005), 1.01);
+  assert.equal(money(-1.005), -1.01);
+  assert.ok(Object.is(money(-0), 0));
+  assert.equal(money(Number.NaN), 0);
+  assert.match(formatBRL(null), /0,00/);
+  assert.match(formatBRL(undefined), /0,00/);
 });
 test('importação valida valores e não reutiliza IDs antigos', () => {
   const source = { income: [{ id: 1, name: 'Salário', value: 3900 }], expense: [{ id: 1, name: 'Cartão', value: 768.5 }] };

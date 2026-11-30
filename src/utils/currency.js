@@ -1,6 +1,7 @@
 // Formata para Real
 export function formatBRL(value) {
-  return value.toLocaleString("pt-BR", {
+  const safe = Number.isFinite(value) ? value : 0;
+  return safe.toLocaleString("pt-BR", {
     style: "currency",
     currency: "BRL",
   });
@@ -8,7 +9,7 @@ export function formatBRL(value) {
 
 // Aplica máscara monetária na digitação
 export function applyBRLMask(rawValue) {
-  const digits = rawValue.replace(/\D/g, "");
+  const digits = String(rawValue ?? "").replace(/\D/g, "");
   if (!digits) return "";
   const num = parseInt(digits, 10) / 100;
   return num.toLocaleString("pt-BR", {
@@ -19,7 +20,7 @@ export function applyBRLMask(rawValue) {
 
 // Converte o valor mascarado de volta
 export function parseBRLMask(maskedValue) {
-  const normalized = maskedValue.replace(/\./g, "").replace(",", ".");
+  const normalized = String(maskedValue ?? "").replace(/\./g, "").replace(",", ".");
   const num = parseFloat(normalized);
-  return isNaN(num) ? 0 : num;
+  return Number.isFinite(num) ? num : 0;
 }

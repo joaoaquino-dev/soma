@@ -1,6 +1,6 @@
 import Brand from './Brand';
 import { useState } from 'react';
-import { supabase } from '../lib/supabase';
+import { supabase, SUPABASE_URL } from '../lib/supabase';
 
 export default function Auth({ recovery = false, onRecovered, onRecoveryRequested }) {
   const [mode, setMode] = useState(recovery ? 'password' : 'login');
@@ -25,11 +25,14 @@ export default function Auth({ recovery = false, onRecovered, onRecoveryRequeste
         const url = new URL(link.trim());
         const token_hash = url.searchParams.get('token') || url.searchParams.get('token_hash');
         const type = url.searchParams.get('type');
-        if (url.origin !== 'https://liajnsmwmnodczdwtnhk.supabase.co' || !token_hash || !['signup', 'email', 'recovery', 'magiclink'].includes(type)) {
+        if (url.origin !== new URL(SUPABASE_URL).origin || !token_hash || !['signup', 'email', 'recovery', 'magiclink'].includes(type)) {
           throw new Error('Link inválido. Copie o endereço do botão no e-mail recebido.');
         }
         result = await supabase.auth.verifyOtp({ token_hash, type });
-        if (!result.error && type === 'recovery') setMode('password');
+        if (!result.error && type === 'recovery') {
+          onRecoveryRequested?.();
+          setMode('password');
+        }
       }
       if (result.error) throw result.error;
       if (mode === 'signup' || mode === 'reset') {

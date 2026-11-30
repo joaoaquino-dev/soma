@@ -1,4 +1,4 @@
-export default function Brand({ compact = false }) {
+export default function Brand() {
   return (
     <span className="soma-brand">
       <svg aria-hidden="true" viewBox="0 0 40 40" className="soma-mark">
@@ -6,10 +6,10 @@ export default function Brand({ compact = false }) {
         <path d="M20 10v20M10 20h20" stroke="#ffffff" strokeWidth="4.5" strokeLinecap="round" />
       </svg>
       <span>
-        <span className="soma-wordmark text-[#003e22]">
-          soma<span className="text-[#d4a017]">.</span>
+        <span className="soma-wordmark text-palmeiras-800">
+          soma<span className="text-gold-500">.</span>
         </span>
-        {!compact && <span className="soma-tagline text-[#00502c]/70 font-medium">Controle financeiro pessoal</span>}
+        <span className="soma-tagline text-palmeiras-700/70 font-medium">Controle financeiro pessoal</span>
       </span>
     </span>
   );
