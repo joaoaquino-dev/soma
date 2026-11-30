@@ -60,6 +60,23 @@ Configuração pública padrão em `src/lib/supabase.js`. Para outro projeto, de
 
 O workflow `.github/workflows/deploy.yml` continua publicando `main` no GitHub Pages, com a base `/soma/`. Não é necessário migrar hospedagem.
 
+### Assistente com IA (Gemini API)
+
+Todos os recursos de IA são **sob demanda** (só consomem API quando você aciona) e nunca salvam nada sem sua confirmação:
+
+- **Lançamento rápido (texto, foto ou câmera):** abra **+ Novo lançamento** (desktop) ou **+** (celular), digite uma frase (*"compra de 180 na Amazon cartão Nubank"*, *"tênis 3x de 120 no cartão Neon"*) ou use os botões de câmera/anexo para ler um comprovante. A IA pré-preenche os campos; se identificar um cartão já cadastrado no mês, seleciona automaticamente a opção de somar direto na fatura desse cartão (e inclui o parcelamento, atualizando a previsão de parcelas futuras).
+- **Leitor de fatura de cartão:** dentro dos detalhes de uma despesa do tipo **Cartão**, clique em **Importar parcelas da fatura com IA**, envie um print/PDF ou cole o texto da fatura, marque as parcelas desejadas e escolha se deseja manter, substituir ou somar ao total atual.
+- **Diagnóstico do mês:** disponível abaixo da previsão de parcelas e dentro de **Preparar próximo mês**. Envia apenas totais agregados e a projeção de parcelas (sem IDs internos) para gerar resumo, 3 pontos de atenção e 1 dica prática.
+
+Para configurar a Edge Function em outro projeto Supabase:
+
+```sh
+supabase secrets set GEMINI_API_KEY="sua-chave"
+supabase functions deploy gemini-assistant --no-verify-jwt
+```
+
+Opcionalmente, defina o secret `GEMINI_MODEL` para fixar um modelo específico (por padrão usa `gemini-3.5-flash-lite` com fallback automático para `gemini-3.8-flash` e `gemini-flash-latest`).
+
 ### Acompanhamento
 
 Use **⋯** na conta para abrir repetição, vencimento e parcelas. O valor e o pagamento ficam acessíveis na linha. A **Previsão de parcelas** projeta seis meses apenas com as parcelas cadastradas no mês selecionado; exclui fixas e novas compras e não consulta nem substitui os meses já salvos.
