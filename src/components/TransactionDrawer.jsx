@@ -534,21 +534,43 @@ function CardStatementImporter({ row, onUpdate }) {
           />
 
           <div className="flex items-center justify-between gap-2">
-            <label className="btn-secondary text-xs py-1.5 px-2.5 cursor-pointer truncate max-w-[65%] gap-1.5">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden="true">
-                <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" />
-              </svg>
-              <span className="truncate">{file ? file.name : 'Anexar imagem/PDF'}</span>
-              <input
-                type="file"
-                accept="image/*,application/pdf"
-                className="sr-only"
-                onChange={e => {
-                  setFile(e.target.files?.[0] || null);
-                  e.target.value = '';
-                }}
-              />
-            </label>
+            <div className="flex items-center gap-1.5 min-w-0">
+              <label
+                title="Tirar foto da fatura"
+                aria-label="Tirar foto da fatura"
+                className="sm:hidden btn-secondary text-xs py-1.5 px-2.5 cursor-pointer shrink-0"
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+                  <circle cx="12" cy="13" r="3" />
+                </svg>
+                <input
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  className="sr-only"
+                  onChange={e => {
+                    setFile(e.target.files?.[0] || null);
+                    e.target.value = '';
+                  }}
+                />
+              </label>
+              <label className="btn-secondary text-xs py-1.5 px-2.5 cursor-pointer truncate gap-1.5 min-w-0">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden="true">
+                  <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+                </svg>
+                <span className="truncate">{file ? file.name : 'Anexar imagem/PDF'}</span>
+                <input
+                  type="file"
+                  accept="image/*,application/pdf"
+                  className="sr-only"
+                  onChange={e => {
+                    setFile(e.target.files?.[0] || null);
+                    e.target.value = '';
+                  }}
+                />
+              </label>
+            </div>
             <button
               type="button"
               disabled={loading || (!text.trim() && !file)}

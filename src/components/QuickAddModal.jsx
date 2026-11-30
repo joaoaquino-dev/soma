@@ -132,6 +132,26 @@ export default function QuickAddModal({ onAddRow, onClose }) {
             className="field rounded-lg text-xs bg-white py-2"
           />
           <label
+            title="Tirar foto do comprovante"
+            aria-label="Tirar foto do comprovante"
+            className="sm:hidden btn-secondary text-xs px-2.5 py-2 rounded-lg cursor-pointer shrink-0 flex items-center"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+              <circle cx="12" cy="13" r="3" />
+            </svg>
+            <input
+              type="file"
+              accept="image/*"
+              capture="environment"
+              className="sr-only"
+              onChange={e => {
+                setAiFile(e.target.files?.[0] || null);
+                e.target.value = '';
+              }}
+            />
+          </label>
+          <label
             title="Anexar foto ou PDF de comprovante"
             aria-label="Anexar foto ou PDF de comprovante"
             className="btn-secondary text-xs px-2.5 py-2 rounded-lg cursor-pointer shrink-0 flex items-center"
