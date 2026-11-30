@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { formatBRL } from '../utils/currency';
 import { EXPENSE_TYPES, installmentTotal, money } from '../utils/finance';
+import { parseCardStatementWithAI } from '../lib/gemini';
 import MoneyInput from './MoneyInput';
 
 export default function TransactionDrawer({ row, income, onClose, onUpdate, onDelete }) {
@@ -219,6 +220,7 @@ export default function TransactionDrawer({ row, income, onClose, onUpdate, onDe
               </div>
 
               <CardInstallments row={row} onUpdate={onUpdate} />
+              <CardStatementImporter row={row} onUpdate={onUpdate} />
             </div>
           )}
 
@@ -435,6 +437,203 @@ function CardInstallments({ row, onUpdate }) {
             </button>
           </div>
         </form>
+      )}
+    </div>
+  );
+}
+
+function CardStatementImporter({ row, onUpdate }) {
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState('');
+  const [file, setFile] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [result, setResult] = useState(null);
+  const [selected, setSelected] = useState([]);
+  const [totalMode, setTotalMode] = useState('keep');
+  const [feedback, setFeedback] = useState('');
+
+  async function handleReadStatement() {
+    setLoading(true);
+    setError('');
+    setFeedback('');
+    try {
+      const parsed = await parseCardStatementWithAI({ text, file });
+      setResult(parsed);
+      setSelected(parsed.parcels.map(() => true));
+      setTotalMode(parsed.invoiceTotal && row.value === 0 ? 'invoice' : 'keep');
+      if (!parsed.parcels.length && !parsed.invoiceTotal) {
+        setError('Nenhuma parcela ou total foi identificado na fatura.');
+      }
+    } catch (err) {
+      setError(err.message || 'Não foi possível ler a fatura.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function applyImported() {
+    if (!result) return;
+    const chosen = result.parcels
+      .filter((_, i) => selected[i])
+      .map(p => ({ ...p, id: crypto.randomUUID() }));
+
+    const nextInstallments = [...row.installments, ...chosen];
+    const patch = { installments: nextInstallments };
+
+    if (totalMode === 'invoice' && result.invoiceTotal) {
+      patch.value = result.invoiceTotal;
+    } else if (totalMode === 'sum' && chosen.length) {
+      const added = money(chosen.reduce((sum, p) => sum + p.value, 0));
+      patch.value = money(row.value + added);
+    }
+
+    onUpdate(patch);
+    setFeedback(
+      `${chosen.length} ${chosen.length === 1 ? 'parcela importada' : 'parcelas importadas'}${
+        patch.value !== undefined ? ` · Fatura: ${formatBRL(patch.value)}` : ''
+      }.`
+    );
+    setResult(null);
+    setText('');
+    setFile(null);
+    setOpen(false);
+  }
+
+  return (
+    <div className="pt-2 border-t border-slate-100 space-y-2">
+      <button
+        type="button"
+        onClick={() => {
+          setOpen(prev => !prev);
+          setError('');
+        }}
+        className="w-full py-2 text-xs text-palmeiras-700 font-semibold bg-palmeiras-50/70 border border-palmeiras-200/80 rounded-xl hover:bg-palmeiras-50 transition-colors"
+      >
+        {open ? 'Fechar leitor de fatura (IA)' : 'Importar parcelas da fatura com IA'}
+      </button>
+
+      {feedback && (
+        <p role="status" className="text-xs font-medium text-palmeiras-700 bg-palmeiras-50 border border-palmeiras-200 rounded-lg px-2.5 py-1.5">
+          ✓ {feedback}
+        </p>
+      )}
+
+      {open && (
+        <div className="p-3 bg-slate-50 border border-slate-200/80 rounded-xl space-y-2.5">
+          <p className="text-[11px] text-slate-500">
+            Envie um print/PDF da fatura ou cole as linhas de compras parceladas.
+          </p>
+
+          <textarea
+            rows={2}
+            value={text}
+            onChange={e => setText(e.target.value)}
+            placeholder="Opcional: cole aqui o texto da fatura…"
+            className="field text-xs bg-white rounded-lg resize-none"
+          />
+
+          <div className="flex items-center justify-between gap-2">
+            <label className="btn-secondary text-xs py-1.5 px-2.5 cursor-pointer truncate max-w-[65%] gap-1.5">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden="true">
+                <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+              </svg>
+              <span className="truncate">{file ? file.name : 'Anexar imagem/PDF'}</span>
+              <input
+                type="file"
+                accept="image/*,application/pdf"
+                className="sr-only"
+                onChange={e => {
+                  setFile(e.target.files?.[0] || null);
+                  e.target.value = '';
+                }}
+              />
+            </label>
+            <button
+              type="button"
+              disabled={loading || (!text.trim() && !file)}
+              onClick={handleReadStatement}
+              className="btn-primary text-xs py-1.5 px-3 font-bold shrink-0 disabled:opacity-50"
+            >
+              {loading ? 'Lendo…' : 'Ler fatura'}
+            </button>
+          </div>
+
+          {error && <p role="alert" className="text-xs text-rose-600">{error}</p>}
+
+          {result && (result.parcels.length > 0 || result.invoiceTotal) && (
+            <div className="pt-2 border-t border-slate-200/80 space-y-2">
+              {result.invoiceTotal && (
+                <p className="text-xs text-slate-700">
+                  Total detectado na fatura: <strong className="tabular-nums">{formatBRL(result.invoiceTotal)}</strong>
+                </p>
+              )}
+
+              {result.parcels.length > 0 && (
+                <div className="space-y-1.5 max-h-44 overflow-y-auto pr-0.5">
+                  {result.parcels.map((p, idx) => (
+                    <label
+                      key={`${p.name}-${p.current}-${p.total}-${idx}`}
+                      className="flex items-center justify-between gap-2 bg-white border border-slate-200/80 rounded-lg px-2.5 py-1.5 cursor-pointer text-xs"
+                    >
+                      <span className="flex items-center gap-2 min-w-0">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(selected[idx])}
+                          onChange={e =>
+                            setSelected(prev => prev.map((v, i) => (i === idx ? e.target.checked : v)))
+                          }
+                          className="accent-palmeiras-600"
+                        />
+                        <span className="truncate font-medium text-slate-800">{p.name}</span>
+                      </span>
+                      <span className="text-[11px] text-slate-500 tabular-nums shrink-0">
+                        {p.current}/{p.total} · {formatBRL(p.value)}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              )}
+
+              <div className="space-y-1 text-[11px] text-slate-600">
+                <label className="flex items-center gap-1.5 cursor-pointer">
+                  <input type="radio" name="card-total-mode" checked={totalMode === 'keep'} onChange={() => setTotalMode('keep')} />
+                  Manter valor atual da fatura ({formatBRL(row.value)})
+                </label>
+                {result.invoiceTotal && (
+                  <label className="flex items-center gap-1.5 cursor-pointer">
+                    <input type="radio" name="card-total-mode" checked={totalMode === 'invoice'} onChange={() => setTotalMode('invoice')} />
+                    Atualizar fatura para {formatBRL(result.invoiceTotal)}
+                  </label>
+                )}
+                {result.parcels.length > 0 && (
+                  <label className="flex items-center gap-1.5 cursor-pointer">
+                    <input type="radio" name="card-total-mode" checked={totalMode === 'sum'} onChange={() => setTotalMode('sum')} />
+                    Somar parcelas selecionadas à fatura atual
+                  </label>
+                )}
+              </div>
+
+              <div className="flex gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={applyImported}
+                  disabled={!selected.some(Boolean) && totalMode === 'keep'}
+                  className="btn-primary text-xs py-1.5 px-3 font-bold disabled:opacity-50"
+                >
+                  Aplicar seleção
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setResult(null)}
+                  className="btn-secondary text-xs py-1.5 px-3"
+                >
+                  Descartar
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
       )}
     </div>
   );

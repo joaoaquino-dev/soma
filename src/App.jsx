@@ -9,6 +9,7 @@ import Forecast from './components/Forecast';
 import Auth from './components/Auth';
 import MonthReview from './components/MonthReview';
 import QuickAddModal from './components/QuickAddModal';
+import MonthInsightsCard from './components/MonthInsightsCard';
 
 export default function App() {
   const [session, setSession] = useState(null);
@@ -100,13 +101,14 @@ function Finance({ user }) {
     }
   }
 
-  function handleQuickAddRow(kind, { name, value, dueDay, type }) {
+  function handleQuickAddRow(kind, { name, value, dueDay, type, installment }) {
     const row = {
       ...newRow(kind),
       name,
       value,
       dueDay,
       ...(kind === 'expense' && type ? { type } : {}),
+      ...(kind === 'expense' && type === 'installment' && installment ? { installment } : {}),
     };
     f.change({
       ...f.data,
@@ -183,15 +185,25 @@ function Finance({ user }) {
           </div>
 
           {f.loaded && (
-            <button
-              type="button"
-              className="btn-primary text-xs py-2 px-3.5 rounded-xl font-bold"
-              disabled={f.busy || f.saving || f.dirty || isEmpty}
-              title={f.dirty ? 'Aguarde o salvamento automático para preparar o próximo mês' : 'Avançar parcelas e repetir contas fixas'}
-              onClick={() => setReview(true)}
-            >
-              Preparar próximo mês
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                className="hidden sm:inline-flex btn-secondary text-xs py-2 px-3 rounded-xl font-bold text-palmeiras-700 border-palmeiras-200 hover:bg-palmeiras-50"
+                disabled={f.busy}
+                onClick={() => setShowQuickAdd(true)}
+              >
+                + Novo lançamento
+              </button>
+              <button
+                type="button"
+                className="btn-primary text-xs py-2 px-3.5 rounded-xl font-bold"
+                disabled={f.busy || f.saving || f.dirty || isEmpty}
+                title={f.dirty ? 'Aguarde o salvamento automático para preparar o próximo mês' : 'Avançar parcelas e repetir contas fixas'}
+                onClick={() => setReview(true)}
+              >
+                Preparar próximo mês
+              </button>
+            </div>
           )}
         </div>
 
@@ -281,6 +293,8 @@ function Finance({ user }) {
             )}
 
             <Forecast data={f.data} month={month} />
+
+            {!isEmpty && <MonthInsightsCard key={month} month={month} data={f.data} compact />}
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200/80">
               <div className="flex flex-wrap gap-2">

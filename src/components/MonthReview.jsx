@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { monthLabel, newRow, prepareNextMonth, totals } from '../utils/finance';
 import { formatBRL } from '../utils/currency';
 import TransactionTable from './TransactionTable';
+import MonthInsightsCard from './MonthInsightsCard';
 
 export default function MonthReview({ source, sourceMonth, targetMonth, onClose, onCreate }) {
   const dialog = useRef(null);
@@ -100,6 +101,14 @@ export default function MonthReview({ source, sourceMonth, targetMonth, onClose,
             </div>
           ))}
         </div>
+
+        <MonthInsightsCard
+          month={sourceMonth}
+          data={source}
+          nextMonth={targetMonth}
+          nextDraft={draft}
+          compact
+        />
 
         {/* Tabelas de revisão */}
         <fieldset disabled={submitting} className="grid grid-cols-1 gap-4 min-w-0">

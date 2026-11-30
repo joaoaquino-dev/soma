@@ -10,10 +10,10 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
-  input, select, button {
+  input, select, button, textarea {
     font: inherit;
   }
-  input, select {
+  input, select, textarea {
     color: #002a17;
   }
   ::selection {
