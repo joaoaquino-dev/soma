@@ -27,6 +27,13 @@ function jsonResponse(body, status = 200) {
 function buildPromptAndSchema(action, payload) {
   if (action === 'quick_add') {
     const today = typeof payload.today === 'string' ? payload.today : new Date().toISOString().slice(0, 10);
+    const existingCards = Array.isArray(payload.existingCards)
+      ? payload.existingCards.filter(c => typeof c === 'string' && c.trim()).slice(0, 20)
+      : [];
+    const cardsLine = existingCards.length
+      ? `- cardName: se o usuário mencionar uma compra feita em algum destes cartões cadastrados [${existingCards.map(c => `"${c}"`).join(', ')}], devolva EXATAMENTE o nome correspondente dessa lista; caso contrário null.`
+      : '- cardName: nome do cartão mencionado (ex.: "Nubank", "Neon") se for compra no cartão, ou null.';
+
     return {
       instruction: [
         'Você é o assistente financeiro do app Soma (Brasil, moeda BRL).',
@@ -34,11 +41,12 @@ function buildPromptAndSchema(action, payload) {
         'Extraia UM lançamento financeiro a partir do texto e/ou comprovante enviado.',
         'Regras:',
         '- kind: "expense" para gasto/compra/conta/pix enviado; "income" para salário/pix recebido/reembolso.',
-        '- name: descrição curta e clara em português (máx. 60 caracteres), ex.: "Mercado Assaí", "Farmácia", "Tênis Nike".',
+        '- name: descrição curta e clara em português (máx. 60 caracteres), ex.: "Amazon", "Mercado Assaí", "Farmácia", "Tênis Nike".',
         '- value: valor numérico em reais (se for compra parcelada, use o valor de UMA parcela mensal; se o texto disser "300 em 3x", value = 100; se disser "3x de 120", value = 120).',
         '- dueDay: dia do mês (1 a 31) mencionado ou da data do comprovante, ou null se não houver.',
-        '- type (apenas para expense): "fixed" (aluguel, internet, luz, academia, assinatura), "variable" (mercado, gasolina, farmácia), "installment" (parcelado fora do cartão ou compra com Nx), "card" (fatura de cartão), "once" (gasto pontual).',
+        '- type (apenas para expense): "fixed" (aluguel, internet, luz, academia, assinatura), "variable" (mercado, gasolina, farmácia), "installment" (parcelado com Nx), "card" (fatura de cartão), "once" (gasto pontual).',
         '- installmentCurrent e installmentTotal: inteiros >= 1 se for parcelado (ex.: 1 e 3 para "3x"); caso contrário null.',
+        cardsLine,
       ].join('\n'),
       schema: {
         type: 'OBJECT',
@@ -50,6 +58,7 @@ function buildPromptAndSchema(action, payload) {
           type: { type: 'STRING', enum: ['fixed', 'variable', 'installment', 'card', 'once'] },
           installmentCurrent: { type: 'INTEGER', nullable: true },
           installmentTotal: { type: 'INTEGER', nullable: true },
+          cardName: { type: 'STRING', nullable: true },
         },
         required: ['kind', 'name', 'value', 'type'],
       },

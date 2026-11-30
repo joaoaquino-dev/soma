@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { supabase } from './lib/supabase';
 import { useFinanceData } from './hooks/useFinanceData';
-import { monthKey, normalizeData, shiftMonth, dueStatus, newRow } from './utils/finance';
+import { monthKey, normalizeData, shiftMonth, dueStatus, newRow, money } from './utils/finance';
+import { formatBRL } from './utils/currency';
 import Brand from './components/Brand';
 import SummaryCards from './components/SummaryCards';
 import TransactionTable from './components/TransactionTable';
@@ -114,6 +115,35 @@ function Finance({ user }) {
       ...f.data,
       [kind]: [...f.data[kind], row],
     });
+  }
+
+  function handleAddToCard(cardId, { name, value, installment }) {
+    const card = f.expense.find(row => row.id === cardId && row.type === 'card');
+    if (!card || value <= 0) return;
+
+    const nextTotal = money(card.value + value);
+    if (nextTotal > 999999999) return;
+
+    const patch = { value: nextTotal };
+    if (installment) {
+      patch.installments = [
+        ...(card.installments || []),
+        {
+          id: crypto.randomUUID(),
+          name: name || 'Compra parcelada',
+          value,
+          current: installment.current,
+          total: installment.total,
+        },
+      ];
+    }
+
+    f.update('expense', cardId, patch);
+    setNotice(
+      installment
+        ? `${name || 'Parcela'} (${installment.current}/${installment.total}) adicionada em ${card.name} · Fatura: ${formatBRL(nextTotal)}.`
+        : `+${formatBRL(value)} somado em ${card.name} · Fatura: ${formatBRL(nextTotal)}.`
+    );
   }
 
   return (
@@ -325,7 +355,9 @@ function Finance({ user }) {
 
       {showQuickAdd && (
         <QuickAddModal
+          cards={f.expense.filter(row => row.type === 'card')}
           onAddRow={handleQuickAddRow}
+          onAddToCard={handleAddToCard}
           onClose={() => setShowQuickAdd(false)}
         />
       )}

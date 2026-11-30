@@ -59,7 +59,7 @@ async function invokeGemini(body) {
   return data?.data;
 }
 
-export async function parseQuickAddWithAI({ text = '', file = null }) {
+export async function parseQuickAddWithAI({ text = '', file = null, cards = [] }) {
   const cleanText = text.trim();
   const filePayload = await fileToPayload(file);
   if (!cleanText && !filePayload) {
@@ -67,13 +67,15 @@ export async function parseQuickAddWithAI({ text = '', file = null }) {
   }
 
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+  const existingCards = cards.map(c => c.name).filter(Boolean);
   const raw = await invokeGemini({
     action: 'quick_add',
     text: cleanText,
     file: filePayload,
     today,
+    existingCards,
   });
-  return sanitizeQuickAdd(raw);
+  return sanitizeQuickAdd(raw, cards);
 }
 
 export async function parseCardStatementWithAI({ text = '', file = null }) {

@@ -12,7 +12,34 @@ function safeMoney(value) {
   return money(num);
 }
 
-export function sanitizeQuickAdd(raw) {
+function normalizeText(value) {
+  return String(value || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/\b(cartao|credito|fatura)\b/g, ' ')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+export function matchExistingCard(cardName, cards = []) {
+  if (!cardName || !Array.isArray(cards) || !cards.length) return null;
+  const rawQuery = String(cardName).trim().toLowerCase();
+  const exact = cards.find(c => String(c.name || '').trim().toLowerCase() === rawQuery);
+  if (exact) return exact;
+
+  const query = normalizeText(cardName);
+  if (!query) return null;
+
+  return (
+    cards.find(c => {
+      const target = normalizeText(c.name);
+      return target && (target === query || target.includes(query) || query.includes(target));
+    }) || null
+  );
+}
+
+export function sanitizeQuickAdd(raw, cards = []) {
   if (!raw || typeof raw !== 'object') {
     throw new Error('Não foi possível interpretar o lançamento.');
   }
@@ -23,13 +50,14 @@ export function sanitizeQuickAdd(raw) {
   const dueDay = raw.dueDay == null || raw.dueDay === '' ? null : clampInt(raw.dueDay, 1, 31);
 
   if (kind === 'income') {
-    return { kind, name, value, dueDay, type: null, installment: null };
+    return { kind, name, value, dueDay, type: null, installment: null, targetCardId: null };
   }
 
   let type = Object.hasOwn(EXPENSE_TYPES, raw.type) ? raw.type : 'variable';
   const current = clampInt(raw.installmentCurrent, 1, 600);
   const total = clampInt(raw.installmentTotal, 1, 600);
   const hasValidInstallment = current !== null && total !== null && total >= current && total > 1;
+  const matchedCard = matchExistingCard(raw.cardName, cards);
 
   if (hasValidInstallment && type !== 'card') {
     type = 'installment';
@@ -43,7 +71,8 @@ export function sanitizeQuickAdd(raw) {
     value,
     dueDay,
     type,
-    installment: type === 'installment' ? { current, total } : null,
+    installment: hasValidInstallment ? { current, total } : null,
+    targetCardId: matchedCard ? matchedCard.id : null,
   };
 }
 

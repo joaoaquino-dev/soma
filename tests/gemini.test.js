@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   buildMonthSummaryPayload,
+  matchExistingCard,
   sanitizeCardStatement,
   sanitizeMonthInsights,
   sanitizeQuickAdd,
@@ -96,4 +97,44 @@ test('buildMonthSummaryPayload agrega totais por tipo e projeção sem expor IDs
   assert.equal(payload.expensesByType.card, 800);
   assert.equal(payload.installmentForecast.length, 6);
   assert.equal('id' in payload.topExpenses[0], false);
+});
+
+test('matchExistingCard e sanitizeQuickAdd encontram cartão existente (ex.: Nubank / Neon)', () => {
+  const cards = [
+    { id: 'c-nubank', name: 'Cartão Nubank' },
+    { id: 'c-neon', name: 'Cartão Neon' },
+  ];
+
+  assert.equal(matchExistingCard('nubank', cards)?.id, 'c-nubank');
+  assert.equal(matchExistingCard('Cartao Neon', cards)?.id, 'c-neon');
+  assert.equal(matchExistingCard('Inter', cards), null);
+
+  const parsed = sanitizeQuickAdd(
+    {
+      kind: 'expense',
+      name: 'Amazon',
+      value: 180,
+      type: 'card',
+      cardName: 'Cartão Nubank',
+    },
+    cards
+  );
+  assert.equal(parsed.targetCardId, 'c-nubank');
+  assert.equal(parsed.value, 180);
+  assert.equal(parsed.installment, null);
+
+  const parcelled = sanitizeQuickAdd(
+    {
+      kind: 'expense',
+      name: 'Tênis',
+      value: 120,
+      type: 'installment',
+      installmentCurrent: 1,
+      installmentTotal: 3,
+      cardName: 'Neon',
+    },
+    cards
+  );
+  assert.equal(parcelled.targetCardId, 'c-neon');
+  assert.deepEqual(parcelled.installment, { current: 1, total: 3 });
 });

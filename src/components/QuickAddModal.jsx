@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { EXPENSE_TYPES } from '../utils/finance';
+import { formatBRL } from '../utils/currency';
 import { parseQuickAddWithAI } from '../lib/gemini';
 import MoneyInput from './MoneyInput';
 
-export default function QuickAddModal({ onAddRow, onClose }) {
+export default function QuickAddModal({ cards = [], onAddRow, onAddToCard, onClose }) {
   const dialog = useRef(null);
   const [kind, setKind] = useState('expense');
   const [type, setType] = useState('variable');
+  const [targetCardId, setTargetCardId] = useState('');
+  const [cardParcelled, setCardParcelled] = useState(false);
   const [name, setName] = useState('');
   const [value, setValue] = useState(0);
   const [dueDay, setDueDay] = useState('');
@@ -18,6 +21,8 @@ export default function QuickAddModal({ onAddRow, onClose }) {
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState('');
   const [aiNote, setAiNote] = useState('');
+
+  const selectedCard = kind === 'expense' ? cards.find(c => c.id === targetCardId) || null : null;
 
   useEffect(() => {
     const element = dialog.current;
@@ -35,19 +40,35 @@ export default function QuickAddModal({ onAddRow, onClose }) {
     setAiError('');
     setAiNote('');
     try {
-      const parsed = await parseQuickAddWithAI({ text: aiText, file: aiFile });
+      const parsed = await parseQuickAddWithAI({ text: aiText, file: aiFile, cards });
       setKind(parsed.kind);
       if (parsed.name) setName(parsed.name);
       if (parsed.value > 0) setValue(parsed.value);
       setDueDay(parsed.dueDay ? String(parsed.dueDay) : '');
-      if (parsed.kind === 'expense' && parsed.type) {
-        setType(parsed.type);
-        if (parsed.type === 'installment' && parsed.installment) {
+
+      if (parsed.kind === 'expense' && parsed.targetCardId) {
+        const card = cards.find(c => c.id === parsed.targetCardId);
+        setTargetCardId(parsed.targetCardId);
+        if (parsed.installment) {
+          setCardParcelled(true);
           setParcelCurrent(String(parsed.installment.current));
           setParcelTotal(String(parsed.installment.total));
+        } else {
+          setCardParcelled(false);
         }
+        setAiNote(`Cartão encontrado: ${card?.name || 'Cartão'}. Revise e confirme abaixo.`);
+      } else {
+        setTargetCardId('');
+        setCardParcelled(false);
+        if (parsed.kind === 'expense' && parsed.type) {
+          setType(parsed.type);
+          if (parsed.type === 'installment' && parsed.installment) {
+            setParcelCurrent(String(parsed.installment.current));
+            setParcelTotal(String(parsed.installment.total));
+          }
+        }
+        setAiNote('Campos preenchidos pela IA. Revise e confirme abaixo.');
       }
-      setAiNote('Campos preenchidos pela IA. Revise e confirme abaixo.');
     } catch (err) {
       setAiError(err.message || 'Não foi possível interpretar com a IA.');
     } finally {
@@ -57,11 +78,23 @@ export default function QuickAddModal({ onAddRow, onClose }) {
 
   function handleSubmit(e) {
     e.preventDefault();
-    if (!name.trim()) return;
-
-    const parsedDay = dueDay.trim() !== '' ? Math.min(31, Math.max(1, Math.trunc(Number(dueDay)))) : null;
     const current = Math.min(600, Math.max(1, Math.trunc(Number(parcelCurrent) || 1)));
     const total = Math.min(600, Math.max(current, Math.trunc(Number(parcelTotal) || current)));
+
+    if (selectedCard && onAddToCard) {
+      if (value <= 0) return;
+      if (cardParcelled && !name.trim()) return;
+      onAddToCard(selectedCard.id, {
+        name: name.trim(),
+        value,
+        installment: cardParcelled ? { current, total } : null,
+      });
+      onClose();
+      return;
+    }
+
+    if (!name.trim()) return;
+    const parsedDay = dueDay.trim() !== '' ? Math.min(31, Math.max(1, Math.trunc(Number(dueDay)))) : null;
 
     onAddRow(kind, {
       name: name.trim(),
@@ -215,22 +248,52 @@ export default function QuickAddModal({ onAddRow, onClose }) {
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-3.5">
+        {kind === 'expense' && cards.length > 0 && (
+          <div>
+            <label className="block text-xs font-semibold text-slate-600 mb-1">Onde lançar</label>
+            <select
+              value={targetCardId}
+              onChange={e => setTargetCardId(e.target.value)}
+              className={`field rounded-xl text-sm ${
+                selectedCard ? 'bg-palmeiras-50 border-palmeiras-300 font-semibold text-palmeiras-900' : 'bg-slate-50'
+              }`}
+            >
+              <option value="">Criar nova despesa</option>
+              {cards.map(card => (
+                <option key={card.id} value={card.id}>
+                  Somar na fatura: {card.name || 'Cartão'} ({formatBRL(card.value)})
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+
         <div>
-          <label className="block text-xs font-semibold text-slate-600 mb-1">Descrição</label>
+          <label className="block text-xs font-semibold text-slate-600 mb-1">
+            {selectedCard && !cardParcelled ? 'Descrição (opcional)' : 'Descrição'}
+          </label>
           <input
             autoFocus
-            required
+            required={!selectedCard || cardParcelled}
             maxLength={120}
-            placeholder={kind === 'expense' ? 'Ex.: Aluguel, Cartão, Mercado' : 'Ex.: Salário, Freelance'}
+            placeholder={
+              selectedCard
+                ? 'Ex.: Amazon, Mercado, Tênis'
+                : kind === 'expense'
+                  ? 'Ex.: Aluguel, Cartão, Mercado'
+                  : 'Ex.: Salário, Freelance'
+            }
             value={name}
             onChange={e => setName(e.target.value)}
             className="field rounded-xl text-base"
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className={`grid ${selectedCard ? 'grid-cols-1' : 'grid-cols-2'} gap-3`}>
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">Valor (R$)</label>
+            <label className="block text-xs font-semibold text-slate-600 mb-1">
+              {selectedCard && cardParcelled ? 'Valor de cada parcela (R$)' : 'Valor (R$)'}
+            </label>
             <MoneyInput
               label="Valor"
               value={value}
@@ -238,23 +301,69 @@ export default function QuickAddModal({ onAddRow, onClose }) {
               className="text-left font-bold text-base bg-white"
             />
           </div>
-          <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">Dia (opcional)</label>
-            <input
-              type="number"
-              min="1"
-              max="31"
-              step="1"
-              inputMode="numeric"
-              placeholder="Ex.: 10"
-              value={dueDay}
-              onChange={e => setDueDay(e.target.value)}
-              className="field rounded-xl text-base"
-            />
-          </div>
+          {!selectedCard && (
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">Dia (opcional)</label>
+              <input
+                type="number"
+                min="1"
+                max="31"
+                step="1"
+                inputMode="numeric"
+                placeholder="Ex.: 10"
+                value={dueDay}
+                onChange={e => setDueDay(e.target.value)}
+                className="field rounded-xl text-base"
+              />
+            </div>
+          )}
         </div>
 
-        {kind === 'expense' && (
+        {kind === 'expense' && selectedCard && (
+          <div className="space-y-2.5">
+            <label className="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={cardParcelled}
+                onChange={e => setCardParcelled(e.target.checked)}
+              />
+              Compra parcelada (registrar parcelas neste cartão)
+            </label>
+
+            {cardParcelled && (
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1">Parcela atual</label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="600"
+                    step="1"
+                    inputMode="numeric"
+                    value={parcelCurrent}
+                    onChange={e => setParcelCurrent(e.target.value)}
+                    className="field rounded-xl text-sm bg-slate-50"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1">Total de parcelas</label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="600"
+                    step="1"
+                    inputMode="numeric"
+                    value={parcelTotal}
+                    onChange={e => setParcelTotal(e.target.value)}
+                    className="field rounded-xl text-sm bg-slate-50"
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {kind === 'expense' && !selectedCard && (
           <div className="space-y-2.5">
             <div>
               <label className="block text-xs font-semibold text-slate-600 mb-1">Tipo</label>
@@ -304,10 +413,20 @@ export default function QuickAddModal({ onAddRow, onClose }) {
 
         <button
           type="submit"
-          disabled={!name.trim()}
-          className="w-full btn-primary py-3 rounded-xl font-bold text-base shadow-sm active:scale-98 transition-transform mt-1 flex items-center justify-center gap-2"
+          disabled={selectedCard ? value <= 0 || (cardParcelled && !name.trim()) : !name.trim()}
+          className="w-full btn-primary py-3 rounded-xl font-bold text-sm sm:text-base shadow-sm active:scale-98 transition-transform mt-1 flex items-center justify-center gap-2"
         >
-          <span>+</span> Adicionar {kind === 'expense' ? 'despesa' : 'renda'}
+          {selectedCard ? (
+            cardParcelled ? (
+              <>Adicionar {parcelCurrent}/{parcelTotal} em {selectedCard.name} (+{formatBRL(value)})</>
+            ) : (
+              <>Somar {formatBRL(value)} em {selectedCard.name}</>
+            )
+          ) : (
+            <>
+              <span>+</span> Adicionar {kind === 'expense' ? 'despesa' : 'renda'}
+            </>
+          )}
         </button>
       </form>
     </dialog>
