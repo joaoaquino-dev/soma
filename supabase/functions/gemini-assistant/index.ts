@@ -175,7 +175,7 @@ Deno.serve(async req => {
     .map(e => e.trim().toLowerCase())
     .filter(Boolean);
   if (allowedEmails.length && !allowedEmails.includes((user.email || '').toLowerCase())) {
-    return jsonResponse({ error: 'O assistente de IA não está liberado para esta conta.' }, 403);
+    return jsonResponse({ error: 'A IA ainda não está liberada para a sua conta. Peça ao João para liberar o seu acesso.', code: 'AI_NOT_ALLOWED' }, 403);
   }
 
   let body;
