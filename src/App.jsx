@@ -11,6 +11,7 @@ import Auth from './components/Auth';
 import MonthReview from './components/MonthReview';
 import QuickAddModal from './components/QuickAddModal';
 import MonthInsightsCard from './components/MonthInsightsCard';
+import History from './components/History';
 
 export default function App() {
   const [session, setSession] = useState(null);
@@ -354,6 +355,8 @@ function Finance({ user }) {
             )}
 
             <Forecast data={f.data} month={month} />
+
+            <History userId={user.id} month={month} data={f.data} />
 
             {!isEmpty && <MonthInsightsCard key={month} month={month} data={f.data} compact />}
 
