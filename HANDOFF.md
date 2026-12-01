@@ -1,6 +1,11 @@
 # 🔄 Handoff entre IAs (Claude ⇄ Gemini/Antigravity ⇄ Codex)
 Entradas mais recentes no topo. Formato: `### AAAA-MM-DD HH:MM — [IA]` → Feito / Arquivos / Próximo passo
 
+### 2026-12-01 17:05 BRT — Claude (nuvem)
+- **Feito:** Aviso amigável quando a IA não está liberada para a conta ("Peça ao João para liberar", HTTP 403 `AI_NOT_ALLOWED`). Deploy do GitHub Pages separado em jobs build/deploy (falhava de forma intermitente com "No artifacts named github-pages").
+- **Arquivos:** supabase/functions/gemini-assistant/index.ts, src/lib/gemini.js, .github/workflows/deploy.yml
+- **Próximo passo:** publicar a edge function com o secret `ALLOWED_EMAILS` (João aprovou: só o e-mail dele).
+
 ### 2026-12-01 17:10 — Claude (nuvem)
 - **Feito (PR #15, um commit por item):**
   1. Sincronização resiliente: falha de rede tenta salvar de novo sozinha (espera crescente + evento `online`); conflito mostra "Baixar minhas alterações" / "Carregar versão da nuvem"; rascunho de revisão antiga não é mais apagado em silêncio (aviso Baixar/Descartar). Status "Offline"/"Conflito".
