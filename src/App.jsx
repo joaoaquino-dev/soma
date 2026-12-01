@@ -77,11 +77,11 @@ function Finance({ user }) {
 
   const isEmpty = !f.income.length && !f.expense.length;
 
-  function exportData() {
-    const url = URL.createObjectURL(new Blob([JSON.stringify({ month, ...f.data }, null, 2)], { type: 'application/json' }));
+  function exportData(data = f.data, suffix = '') {
+    const url = URL.createObjectURL(new Blob([JSON.stringify({ month, ...data }, null, 2)], { type: 'application/json' }));
     const a = document.createElement('a');
     a.href = url;
-    a.download = `soma-${month}.json`;
+    a.download = `soma-${month}${suffix}.json`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -240,15 +240,46 @@ function Finance({ user }) {
         {f.error && (
           <div role="alert" className="bg-rose-50 border border-rose-200 text-rose-800 rounded-xl p-3 text-xs sm:text-sm flex items-center justify-between gap-2">
             <span>{f.error}</span>
-            {f.dirty && (
+            {f.dirty && f.saveIssue === 'conflict' ? (
+              <div className="flex flex-wrap gap-1.5 shrink-0">
+                <button className="btn-secondary text-xs py-1 px-3" onClick={() => exportData(f.data, '-minhas-alteracoes')}>
+                  Baixar minhas alterações
+                </button>
+                <button
+                  className="btn-primary text-xs py-1 px-3"
+                  disabled={f.busy || f.saving}
+                  onClick={() => {
+                    if (window.confirm('Carregar a versão da nuvem? As alterações deste aparelho serão descartadas (baixe-as antes, se quiser).')) {
+                      f.load(false, { discardDraft: true });
+                    }
+                  }}
+                >
+                  Carregar versão da nuvem
+                </button>
+              </div>
+            ) : f.dirty && (
               <button
                 className="btn-primary text-xs py-1 px-3 shrink-0"
                 disabled={f.busy || f.saving}
                 onClick={f.save}
               >
-                Tentar salvar
+                Tentar agora
               </button>
             )}
+          </div>
+        )}
+
+        {f.staleDraft && f.loaded && (
+          <div role="status" className="bg-amber-50 border border-amber-200 text-amber-900 rounded-xl p-3 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-2">
+            <span>Encontramos alterações deste aparelho que não chegaram a ser salvas, feitas sobre uma versão anterior do mês.</span>
+            <div className="flex gap-1.5 shrink-0">
+              <button className="btn-secondary text-xs py-1 px-3" onClick={() => exportData(f.staleDraft, '-nao-salvas')}>
+                Baixar
+              </button>
+              <button className="text-xs text-slate-500 hover:text-rose-700 px-2" onClick={f.dismissStaleDraft}>
+                Descartar
+              </button>
+            </div>
           </div>
         )}
 
@@ -328,7 +359,7 @@ function Finance({ user }) {
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200/80">
               <div className="flex flex-wrap gap-2">
-                <button type="button" className="btn-secondary text-xs py-1.5" onClick={exportData}>
+                <button type="button" className="btn-secondary text-xs py-1.5" onClick={() => exportData()}>
                   Exportar backup (.json)
                 </button>
                 <label className={`btn-secondary text-xs py-1.5 cursor-pointer ${f.busy ? 'opacity-50' : ''}`}>
@@ -390,6 +421,18 @@ function CloudStatus({ f, onDiscardRefresh }) {
       <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200">
         <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
         <span className="hidden sm:inline">Salvando…</span>
+      </span>
+    );
+  }
+  if (f.dirty && f.saveIssue) {
+    const conflict = f.saveIssue === 'conflict';
+    return (
+      <span
+        title={conflict ? 'Conflito com outro dispositivo' : 'Sem conexão: salvaremos quando voltar'}
+        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200"
+      >
+        <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
+        <span className="hidden sm:inline">{conflict ? 'Conflito' : 'Offline'}</span>
       </span>
     );
   }

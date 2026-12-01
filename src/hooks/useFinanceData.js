@@ -33,6 +33,10 @@ export function useFinanceData(userId, month) {
   const [error, setError] = useState('');
   const [loaded, setLoaded] = useState(false);
   const [saving, setSaving] = useState(false);
+  // 'conflict': outro dispositivo salvou antes; 'network': falha temporária, tenta de novo sozinho.
+  const [saveIssue, setSaveIssue] = useState(null);
+  const [staleDraft, setStaleDraft] = useState(null);
+  const retryCount = useRef(0);
   const savingRef = useRef(false);
   const editVersion = useRef(0);
   const activeMonth = useRef(month); activeMonth.current = month;
@@ -44,7 +48,7 @@ export function useFinanceData(userId, month) {
   const load = useCallback(async (quiet = false, { discardDraft = false } = {}) => {
     const gen = ++generation.current;
     if (discardDraft) clearDraft(draftKey);
-    if (!quiet) { setBusy(true); setLoaded(false); }
+    if (!quiet) { setBusy(true); setLoaded(false); setStaleDraft(null); }
     const { data: row, error: err } = await supabase.from('finance_months').select('data,revision').eq('user_id', userId).eq('month', month).maybeSingle();
     if (gen !== generation.current) return;
     if (err) {
@@ -61,13 +65,15 @@ export function useFinanceData(userId, month) {
           try { restoredDraft = normalizeData(saved.data, { regenerateIds: false }); }
           catch { clearDraft(draftKey); }
         } else if (saved) {
-          clearDraft(draftKey);
+          // Rascunho de uma versão anterior: não descarta em silêncio, deixa o usuário baixar.
+          setStaleDraft(saved.data);
         }
       }
       setData(restoredDraft || next);
       setRevision(serverRevision);
       setDirty(Boolean(restoredDraft));
       setError('');
+      setSaveIssue(null);
       setLoaded(true);
     }
     if (!quiet) setBusy(false);
@@ -103,13 +109,17 @@ export function useFinanceData(userId, month) {
   async function save() {
     if (savingRef.current || busy || !loaded) return false;
     if (!dirty) return true;
+    let canonical;
+    try { canonical = normalizeData(data, { regenerateIds: false }); }
+    catch (err) { setError(err.message); setSaveIssue(null); return false; }
     savingRef.current = true; setSaving(true); setError('');
     const version = editVersion.current;
     try {
-      const canonical = normalizeData(data, { regenerateIds: false });
       const { data: nextRevision, error: err } = await supabase.rpc('save_finance_month', { p_month: month, p_data: canonical, p_revision: revision });
       if (err) throw err;
       if (activeMonth.current !== month) return false;
+      retryCount.current = 0;
+      setSaveIssue(null);
       setRevision(nextRevision);
       if (editVersion.current === version) {
         setData(canonical);
@@ -120,7 +130,13 @@ export function useFinanceData(userId, month) {
       }
       return editVersion.current === version;
     } catch (err) {
-      setError(err.message?.includes('CONFLICT') ? 'Este mês mudou em outro dispositivo. Exporte suas alterações antes de recarregar e conferir os valores.' : err instanceof Error ? err.message : 'Não foi possível salvar. Suas alterações continuam na tela. Verifique a conexão e tente novamente.');
+      if (String(err?.message || '').includes('CONFLICT')) {
+        setSaveIssue('conflict');
+        setError('Este mês mudou em outro dispositivo. Suas alterações estão guardadas neste aparelho: baixe-as se quiser e carregue a versão da nuvem.');
+      } else {
+        setSaveIssue('network');
+        setError('Sem conexão com a nuvem. Suas alterações estão guardadas neste aparelho e serão salvas assim que a conexão voltar.');
+      }
       return false;
     } finally { savingRef.current = false; setSaving(false); }
   }
@@ -130,6 +146,22 @@ export function useFinanceData(userId, month) {
     const timer = setTimeout(() => { save(); }, 900);
     return () => clearTimeout(timer);
   }, [data, dirty, busy, saving, loaded, error, month, revision]);
+
+  // Falha de rede: tenta de novo com espera crescente e imediatamente quando a conexão volta.
+  useEffect(() => {
+    if (saveIssue !== 'network' || !dirty || saving || busy) return;
+    const retry = () => { retryCount.current++; save(); };
+    const delay = Math.min(60000, 5000 * 2 ** retryCount.current);
+    const timer = setTimeout(retry, delay);
+    window.addEventListener('online', retry);
+    return () => { clearTimeout(timer); window.removeEventListener('online', retry); };
+  }, [saveIssue, dirty, saving, busy, data, revision]);
+
+  function dismissStaleDraft() {
+    setStaleDraft(null);
+    const saved = readDraft(draftKey);
+    if (saved && saved.revision !== revisionRef.current) clearDraft(draftKey);
+  }
 
   async function createMonth(targetMonth, draft) {
     try {
@@ -145,5 +177,5 @@ export function useFinanceData(userId, month) {
     }
   }
 
-  return { ...data, data, busy, saving, dirty, error, loaded, load, save, change, add, update, remove, createMonth, ...totals(data) };
+  return { ...data, data, busy, saving, dirty, error, saveIssue, staleDraft, dismissStaleDraft, loaded, load, save, change, add, update, remove, createMonth, ...totals(data) };
 }
