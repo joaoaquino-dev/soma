@@ -8,11 +8,14 @@ export default function TransactionTable({ kind, rows, total, month, onAdd, onUp
   const income = kind === 'income';
   const [filter, setFilter] = useState('all');
   const [typeFilter, setTypeFilter] = useState('all');
+  const [search, setSearch] = useState('');
+  const term = searchKey(search);
 
   const fixedTotal = income ? 0 : money(rows.filter(r => r.type === 'fixed').reduce((s, r) => s + r.value, 0));
   const cardTotal = income ? 0 : money(rows.filter(r => r.type === 'card').reduce((s, r) => s + r.value, 0));
 
   const shown = rows.filter(row => {
+    if (term && !searchKey(row.name).includes(term) && !(row.installments || []).some(p => searchKey(p.name).includes(term))) return false;
     if (!income && typeFilter !== 'all' && row.type !== typeFilter) return false;
     if (filter === 'all') return true;
     if (filter === 'done') return income ? row.received : row.paid;
@@ -75,6 +78,14 @@ export default function TransactionTable({ kind, rows, total, month, onAdd, onUp
             <option value="done">{income ? 'Recebidas' : 'Pagas'}</option>
             <option value="late">{income ? 'Previstas até hoje' : 'Vencidas ou hoje'}</option>
           </select>
+          <input
+            type="search"
+            aria-label={`Buscar ${income ? 'rendas' : 'despesas'} por nome`}
+            placeholder="Buscar por nome…"
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs text-slate-700 focus:bg-white"
+          />
         </div>
       )}
 
@@ -105,6 +116,7 @@ export default function TransactionTable({ kind, rows, total, month, onAdd, onUp
           onClick={() => {
             setFilter('all');
             setTypeFilter('all');
+            setSearch('');
             onAdd();
           }}
         >
@@ -113,6 +125,11 @@ export default function TransactionTable({ kind, rows, total, month, onAdd, onUp
       </div>
     </section>
   );
+}
+
+// Busca sem diferenciar maiúsculas nem acentos ("agua" encontra "Água").
+function searchKey(text) {
+  return String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 }
 
 function Row({ row, income, month, onUpdate, onDelete, reviewing }) {
