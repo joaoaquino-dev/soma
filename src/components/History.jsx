@@ -38,20 +38,20 @@ export default function History({ userId, month, data }) {
 
   return (
     <details
-      className="group bg-white border border-slate-200/90 rounded-2xl shadow-xs overflow-hidden"
+      className="group border-t border-slate-200"
       onToggle={e => { if (e.currentTarget.open) load(); }}
     >
-      <summary className="px-4 py-3.5 cursor-pointer font-bold text-sm text-[#003e22] hover:bg-[#f0f7f3]/50 flex items-center justify-between list-none">
+      <summary className="min-h-12 px-1 cursor-pointer font-medium text-sm text-slate-700 hover:text-slate-900 flex items-center justify-between transition-colors duration-120 list-none">
         <div className="flex items-center gap-2">
           <span>Histórico</span>
-          <span className="text-[11px] font-semibold text-[#006437] bg-[#f0f7f3] border border-[#bde1cc] px-2 py-0.5 rounded-full">
+          <span className="text-[11px] font-medium text-slate-500">
             Últimos 12 meses
           </span>
         </div>
-        <span className="text-slate-400 group-open:rotate-180 transition-transform text-xs font-mono">▼</span>
+        <span aria-hidden="true" className="text-slate-400 group-open:rotate-180 transition-transform duration-200 text-xs">▾</span>
       </summary>
 
-      <div className="p-4 border-t border-slate-100 space-y-3">
+      <div className="px-1 py-3 space-y-3">
         {(loading || stale) && <p className="text-xs text-slate-400">Carregando histórico…</p>}
         {error && (
           <p role="alert" className="text-xs text-rose-700">
