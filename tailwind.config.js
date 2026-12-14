@@ -14,6 +14,8 @@ export default {
         '2xl': '0.75rem',
         '3xl': '1rem',
       },
+      transitionDuration: { 120: '120ms', 200: '200ms', 320: '320ms' },
+      transitionTimingFunction: { soma: 'cubic-bezier(.22,1,.36,1)' },
       boxShadow: {
         // luz vinda de cima + sombra de contato curta + sombra de queda longa
         '2xs': '0 1px 1px rgba(22,22,20,.05), inset 0 1px 0 rgba(255,255,255,.9)',

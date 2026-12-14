@@ -4,12 +4,14 @@ import { useFinanceData } from './hooks/useFinanceData';
 import { monthKey, normalizeData, shiftMonth, dueStatus, newRow, money } from './utils/finance';
 import { formatBRL } from './utils/currency';
 import Brand from './components/Brand';
+import MonthBar from './components/MonthBar';
 import SummaryCards from './components/SummaryCards';
 import TransactionTable from './components/TransactionTable';
 import Forecast from './components/Forecast';
 import Auth from './components/Auth';
 import MonthReview from './components/MonthReview';
 import QuickAddModal from './components/QuickAddModal';
+import QuickBar from './components/QuickBar';
 import MonthInsightsCard from './components/MonthInsightsCard';
 import History from './components/History';
 
@@ -33,7 +35,7 @@ export default function App() {
     return () => subscription.unsubscribe();
   }, []);
 
-  if (!ready) return <p className="p-8 text-center text-slate-400">Carregando…</p>;
+  if (!ready) return <div role="status" aria-label="Carregando" className="min-h-screen" />;
   if (recovery) return <Auth recovery onRecovered={() => setRecovery(false)} />;
   if (!session) {
     return (
@@ -51,7 +53,7 @@ function Finance({ user }) {
   const f = useFinanceData(user.id, month);
   const [notice, setNotice] = useState('');
   const [review, setReview] = useState(false);
-  const [showQuickAdd, setShowQuickAdd] = useState(false);
+  const [sheet, setSheet] = useState(null);
 
   const [legacy, setLegacy] = useState(() => {
     try {
@@ -77,6 +79,7 @@ function Finance({ user }) {
   }
 
   const isEmpty = !f.income.length && !f.expense.length;
+  const overdueCount = f.expense.filter(row => dueStatus(row, month)).length;
 
   function exportData(data = f.data, suffix = '') {
     const url = URL.createObjectURL(new Blob([JSON.stringify({ month, ...data }, null, 2)], { type: 'application/json' }));
@@ -147,54 +150,10 @@ function Finance({ user }) {
     );
   }
 
-  const renderMonthNav = dark => {
-    const arrow = dark
-      ? 'text-white/80 hover:bg-white/10'
-      : 'text-slate-600 hover:bg-white';
-    return (
-      <div className="flex items-center gap-0.5">
-        <button
-          className={`w-9 h-9 rounded-lg flex items-center justify-center disabled:opacity-40 transition-colors font-bold ${arrow}`}
-          aria-label="Mês anterior"
-          disabled={f.busy || f.saving}
-          onClick={() => navigateMonth(shiftMonth(month, -1))}
-        >
-          ‹
-        </button>
-        <input
-          aria-label="Mês de pagamento"
-          type="month"
-          required
-          value={month}
-          disabled={f.busy || f.saving}
-          onChange={e => navigateMonth(e.target.value)}
-          className={`border-0 bg-transparent text-xs sm:text-sm font-bold py-1 px-1.5 focus:ring-0 cursor-pointer ${dark ? 'text-white [color-scheme:dark]' : 'text-brand-800'}`}
-        />
-        <button
-          className={`w-9 h-9 rounded-lg flex items-center justify-center disabled:opacity-40 transition-colors font-bold ${arrow}`}
-          aria-label="Próximo mês"
-          disabled={f.busy || f.saving}
-          onClick={() => navigateMonth(shiftMonth(month, 1))}
-        >
-          ›
-        </button>
-        {month !== monthKey() && (
-          <button
-            className={`text-xs font-bold px-2 py-1 rounded-lg transition-colors ${dark ? 'text-accent-100 hover:bg-white/10' : 'text-brand-600 hover:bg-brand-50'}`}
-            disabled={f.busy || f.saving}
-            onClick={() => navigateMonth(monthKey())}
-          >
-            Hoje
-          </button>
-        )}
-      </div>
-    );
-  };
-
   const prepareButton = (
     <button
       type="button"
-      className="text-xs font-semibold text-white/90 hover:text-white underline-offset-4 hover:underline disabled:opacity-40 disabled:no-underline"
+      className="min-h-11 inline-flex items-center text-sm font-medium text-white/90 hover:text-white underline-offset-4 hover:underline disabled:opacity-40 disabled:no-underline"
       disabled={f.busy || f.saving || f.dirty || isEmpty}
       title={f.dirty ? 'Aguarde o salvamento automático para preparar o próximo mês' : 'Avançar parcelas e repetir contas fixas'}
       onClick={() => setReview(true)}
@@ -204,21 +163,21 @@ function Finance({ user }) {
   );
 
   return (
-    <div className="soma-app min-h-screen pb-24 sm:pb-12 text-slate-900">
-      <header className="bg-canvas sticky top-0 z-30">
-        <div className="max-w-5xl mx-auto px-3.5 py-2 flex justify-between gap-2 items-center">
+    <div className="soma-app min-h-screen pb-28 sm:pb-12 text-slate-900">
+      <header className="bg-canvas">
+        <div className="max-w-6xl mx-auto px-3.5 py-2 flex justify-between gap-2 items-center">
           <Brand />
 
           <div className="flex gap-1.5 sm:gap-3 items-center">
-            {f.loaded && (<button type="button" className="hidden sm:inline-flex btn-secondary text-xs px-3" disabled={f.busy} onClick={() => setShowQuickAdd(true)}>+ Novo lançamento</button>)}
+            {f.loaded && (<button type="button" className="hidden sm:inline-flex btn-secondary text-xs px-3" disabled={f.busy} onClick={() => setSheet({})}>+ Novo lançamento</button>)}
             <CloudStatus f={f} onDiscardRefresh={() => { if (discard()) f.load(false, { discardDraft: true }); }} />
 
-            <span className="text-xs text-slate-400 truncate hidden sm:block max-w-44 font-mono">
+            <span className="text-xs text-slate-500 truncate hidden sm:block max-w-44">
               {user.email}
             </span>
 
             <button
-              className="text-xs text-slate-500 hover:text-brand-600 font-semibold px-2 py-1.5 rounded-lg hover:bg-brand-50 transition-colors"
+              className="min-h-11 text-sm text-slate-600 hover:text-brand-800 font-semibold px-3 rounded-lg hover:bg-slate-100 transition-colors"
               disabled={f.busy || f.saving}
               onClick={async () => {
                 if (!f.saving && (!f.dirty || (await f.save()))) {
@@ -233,8 +192,9 @@ function Finance({ user }) {
         </div>
       </header>
 
-      <main className="max-w-5xl mx-auto px-3.5 py-4 space-y-4">
-        {!f.loaded && <div className="bg-slate-100 border border-slate-200 rounded-xl p-1 w-fit">{renderMonthNav(false)}</div>}
+      <MonthBar month={month} disabled={f.busy || f.saving} onNavigate={navigateMonth} />
+
+      <main className="max-w-6xl mx-auto px-3.5 py-4 space-y-4">
 
         {f.error && (
           <div role="alert" className="bg-rose-50 border border-rose-200 text-rose-800 rounded-xl p-3 text-xs sm:text-sm flex items-center justify-between gap-2">
@@ -316,80 +276,68 @@ function Finance({ user }) {
           </div>
         )}
 
-        {f.busy && !f.loaded && (
-          <p className="py-10 text-center text-sm text-slate-400">Carregando mês…</p>
-        )}
+        {f.busy && !f.loaded && <LoadingSkeleton />}
 
         {f.loaded && (
-          <>
-            <SummaryCards {...f} month={month} top={renderMonthNav(true)} action={prepareButton} />
+          <div className="space-y-4 lg:space-y-0 lg:grid lg:grid-cols-[340px_minmax(0,1fr)] lg:gap-6 lg:items-start">
+            <aside key={month} className="lg:sticky lg:top-[72px]">
+              <SummaryCards {...f} month={month} overdue={overdueCount} action={prepareButton} />
+            </aside>
 
-            {f.expense.some(row => dueStatus(row, month)) && (
-              <div className="bg-white border border-slate-200 border-l-2 border-l-rose-600 px-3 py-2 rounded-xl flex items-center gap-2 text-xs text-slate-800 font-medium shadow-2xs">
-                <span>Há contas vencidas ou vencendo hoje.</span>
+            <div className="space-y-4 min-w-0">
+              <QuickBar disabled={f.busy} onAddRow={handleQuickAddRow} onOpenSheet={setSheet} />
+
+              <fieldset disabled={f.busy} className="grid grid-cols-1 gap-4">
+                {['expense', 'income'].map(kind => (
+                  <TransactionTable
+                    key={`${month}-${kind}`}
+                    kind={kind}
+                    month={month}
+                    rows={f[kind]}
+                    total={kind === 'income' ? f.totalIncome : f.totalExpense}
+                    onAdd={() => f.add(kind)}
+                    onUpdate={(id, patch) => f.update(kind, id, patch)}
+                    onDelete={id => f.remove(kind, id)}
+                  />
+                ))}
+              </fieldset>
+
+              {isEmpty && (
+                <p className="text-xs sm:text-sm text-slate-500 text-center py-3">
+                  Mês vazio. Digite na barra <strong>Lançar</strong> (ex.: mercado 85,90) ou use Preparar próximo mês no mês anterior.
+                </p>
+              )}
+
+              <Forecast data={f.data} month={month} />
+
+              <History userId={user.id} month={month} data={f.data} />
+
+              {!isEmpty && <MonthInsightsCard key={month} month={month} data={f.data} compact />}
+
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200">
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" className="btn-secondary text-xs py-1.5" onClick={() => exportData()}>
+                    Exportar backup (.json)
+                  </button>
+                  <label className={`btn-secondary text-xs py-1.5 cursor-pointer ${f.busy ? 'opacity-50' : ''}`}>
+                    Importar backup
+                    <input disabled={f.busy} className="sr-only" type="file" accept="application/json,.json" onChange={importFile} />
+                  </label>
+                </div>
+                <p className="text-xs text-slate-500">Sincronizado via Supabase</p>
               </div>
-            )}
-
-            <fieldset disabled={f.busy} className="grid grid-cols-1 gap-4">
-              {['income', 'expense'].map(kind => (
-                <TransactionTable
-                  key={`${month}-${kind}`}
-                  kind={kind}
-                  month={month}
-                  rows={f[kind]}
-                  total={kind === 'income' ? f.totalIncome : f.totalExpense}
-                  onAdd={() => f.add(kind)}
-                  onUpdate={(id, patch) => f.update(kind, id, patch)}
-                  onDelete={id => f.remove(kind, id)}
-                />
-              ))}
-            </fieldset>
-
-            {isEmpty && (
-              <p className="text-xs sm:text-sm text-slate-500 text-center py-3">
-                Mês vazio. Adicione lançamentos acima ou toque em <strong>+</strong> no celular.
-              </p>
-            )}
-
-            <Forecast data={f.data} month={month} />
-
-            <History userId={user.id} month={month} data={f.data} />
-
-            {!isEmpty && <MonthInsightsCard key={month} month={month} data={f.data} compact />}
-
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200">
-              <div className="flex flex-wrap gap-2">
-                <button type="button" className="btn-secondary text-xs py-1.5" onClick={() => exportData()}>
-                  Exportar backup (.json)
-                </button>
-                <label className={`btn-secondary text-xs py-1.5 cursor-pointer ${f.busy ? 'opacity-50' : ''}`}>
-                  Importar backup
-                  <input disabled={f.busy} className="sr-only" type="file" accept="application/json,.json" onChange={importFile} />
-                </label>
-              </div>
-              <p className="text-[11px] text-slate-400 font-mono">
-                Sincronizado via Supabase
-              </p>
             </div>
-          </>
+          </div>
         )}
       </main>
 
-      <button
-        type="button"
-        aria-label="Adicionar lançamento rápido"
-        onClick={() => setShowQuickAdd(true)}
-        className="btn-primary fixed bottom-5 right-4 sm:hidden z-40 w-14 h-14 !rounded-2xl !p-0 !text-3xl font-light"
-      >
-        +
-      </button>
-
-      {showQuickAdd && (
+      {sheet && (
         <QuickAddModal
           cards={f.expense.filter(row => row.type === 'card')}
           onAddRow={handleQuickAddRow}
           onAddToCard={handleAddToCard}
-          onClose={() => setShowQuickAdd(false)}
+          initial={sheet}
+          onClose={() => setSheet(null)}
         />
       )}
 
@@ -411,6 +359,17 @@ function Finance({ user }) {
           }}
         />
       )}
+    </div>
+  );
+}
+
+function LoadingSkeleton() {
+  return (
+    <div role="status" aria-label="Carregando mês" className="space-y-4 lg:space-y-0 lg:grid lg:grid-cols-[340px_minmax(0,1fr)] lg:gap-6">
+      <div className="soma-skel h-72 rounded-2xl" />
+      <div className="space-y-3">
+        {[0, 1, 2, 3, 4].map(i => <div key={i} className="soma-skel h-14" style={{ opacity: 1 - i * 0.15 }} />)}
+      </div>
     </div>
   );
 }
@@ -440,7 +399,7 @@ function CloudStatus({ f, onDiscardRefresh }) {
           aria-label="Recarregar dados da nuvem"
           disabled={f.busy || f.saving}
           onClick={onDiscardRefresh}
-          className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-brand-700 hover:bg-slate-100 transition-colors text-sm"
+          className="w-11 h-11 rounded-lg flex items-center justify-center text-slate-500 hover:text-brand-700 hover:bg-slate-100 transition-colors text-sm"
         >
           ↻
         </button>

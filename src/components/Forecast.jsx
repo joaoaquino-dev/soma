@@ -8,26 +8,26 @@ export default function Forecast({ data, month }) {
   );
 
   return (
-    <details className="group surface overflow-hidden">
-      <summary className="px-4 py-3.5 cursor-pointer font-bold text-sm text-slate-900 hover:bg-slate-50 flex items-center justify-between transition-colors list-none">
+    <details className="group border-t border-slate-200">
+      <summary className="min-h-12 px-1 cursor-pointer font-medium text-sm text-slate-700 hover:text-slate-900 flex items-center justify-between transition-colors duration-120 list-none">
         <div className="flex items-center gap-2">
           <span>Previsão de parcelas futuras</span>
           <span className="text-[11px] font-medium text-slate-500">
             Próximos 6 meses
           </span>
         </div>
-        <span className="text-slate-400 group-open:rotate-180 transition-transform text-xs font-mono">
-          ▼
+        <span aria-hidden="true" className="text-slate-400 group-open:rotate-180 transition-transform duration-200 text-xs">
+          ▾
         </span>
       </summary>
 
-      <div className="p-4 border-t border-slate-200 space-y-3.5">
+      <div className="px-1 py-3 space-y-3.5">
         <p className="text-xs text-slate-500 leading-relaxed">
           Projeção baseada unicamente nas parcelas e faturas vigentes. Não inclui novas compras futuras nem altera nenhum mês salvo.
         </p>
 
         {!hasParcels ? (
-          <p className="text-xs text-slate-400 py-2">
+          <p className="text-xs text-slate-500 py-2">
             Nenhuma compra parcelada cadastrada. Cadastre parcelas para acompanhar o alívio financeiro mês a mês.
           </p>
         ) : (

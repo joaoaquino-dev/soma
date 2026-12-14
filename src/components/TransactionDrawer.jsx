@@ -3,6 +3,7 @@ import { formatBRL } from '../utils/currency';
 import { EXPENSE_TYPES, installmentTotal, money } from '../utils/finance';
 import { parseCardStatementWithAI } from '../lib/gemini';
 import MoneyInput from './MoneyInput';
+import Money from './Money';
 
 export default function TransactionDrawer({ row, income, onClose, onUpdate, onDelete }) {
   const dialog = useRef(null);
@@ -97,19 +98,29 @@ export default function TransactionDrawer({ row, income, onClose, onUpdate, onDe
             <h3 id="drawer-title" className="font-serif font-semibold text-brand-800 text-lg truncate">
               {row.name || 'Sem nome'}
             </h3>
-            <p className="text-xs text-slate-400">Repetição, vencimento e parcelamentos</p>
+            {!income && row.type === 'card' ? (
+              <p className="mt-1 text-xs text-slate-500">Fatura do mês</p>
+            ) : (
+              <p className="text-xs text-slate-500">Repetição, vencimento e parcelamentos</p>
+            )}
           </div>
           <button
             type="button"
             aria-label="Fechar detalhes"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center font-bold text-sm shrink-0"
+            className="w-11 h-11 -mr-2 rounded-full text-slate-500 hover:bg-slate-100 flex items-center justify-center text-sm shrink-0 transition-colors duration-120"
           >
             ✕
           </button>
         </div>
 
-        <div className="space-y-3.5">
+        {!income && row.type === 'card' && (
+          <p className="-mt-2 mb-4 text-4xl font-medium leading-none text-slate-900">
+            <Money value={row.value} centsClass="text-[0.55em] text-slate-500 font-normal" />
+          </p>
+        )}
+
+        <div className="flex flex-col gap-3.5">
           {income ? (
             <label className="flex items-center gap-3 p-3 bg-brand-50 rounded-xl cursor-pointer">
               <input
@@ -155,6 +166,20 @@ export default function TransactionDrawer({ row, income, onClose, onUpdate, onDe
             {dueDayError && <p className="text-xs text-rose-600 mt-1">{dueDayError}</p>}
           </div>
 
+          {income && row.received && (
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">
+                Recebido de verdade (previsto {formatBRL(row.value)})
+              </label>
+              <MoneyInput
+                label={`Recebido real de ${row.name || 'renda'}`}
+                value={row.actual ?? row.value}
+                onChange={actual => onUpdate({ actual })}
+                className="text-sm bg-slate-50 !text-left"
+              />
+            </div>
+          )}
+
           {!income && row.type === 'installment' && (
             <div className="p-3 bg-slate-50 border border-slate-200/80 rounded-xl space-y-2.5">
               <p className="text-xs font-semibold text-slate-700">Controle de parcelas</p>
@@ -167,7 +192,7 @@ export default function TransactionDrawer({ row, income, onClose, onUpdate, onDe
           )}
 
           {!income && row.type === 'card' && (
-            <div className="space-y-3 border-t border-slate-100 pt-3">
+            <div className="order-first space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-slate-700">Compras no cartão</span>
                 <span className="text-xs text-slate-500 tabular-nums">
@@ -178,13 +203,13 @@ export default function TransactionDrawer({ row, income, onClose, onUpdate, onDe
               <div>
                 <button
                   type="button"
-                  className="text-xs font-semibold text-brand-600 hover:underline"
+                  className={addingPurchase ? 'btn-secondary w-full min-h-11 text-sm' : 'btn-primary w-full min-h-12 text-sm font-semibold'}
                   onClick={() => {
                     setAddingPurchase(!addingPurchase);
                     setAddedFeedback('');
                   }}
                 >
-                  {addingPurchase ? 'Cancelar soma' : '+ Somar compra avulsa na fatura'}
+                  {addingPurchase ? 'Cancelar' : '+ Somar compra na fatura'}
                 </button>
                 {addingPurchase && (
                   <form
@@ -207,7 +232,7 @@ export default function TransactionDrawer({ row, income, onClose, onUpdate, onDe
                       onChange={setPurchaseAmount}
                       className="text-sm bg-white"
                     />
-                    <button type="submit" className="btn-primary text-xs py-2 px-3">
+                    <button type="submit" className="btn-primary text-sm min-h-11 px-4">
                       Somar
                     </button>
                   </form>
@@ -237,14 +262,14 @@ export default function TransactionDrawer({ row, income, onClose, onUpdate, onDe
                 onDelete();
               }
             }}
-            className="text-xs text-rose-600 hover:text-rose-800 font-medium py-2 px-3 rounded-lg hover:bg-rose-50"
+            className="min-h-11 text-sm text-rose-700 hover:text-rose-800 font-medium px-3 rounded-lg hover:bg-rose-50"
           >
             Excluir lançamento
           </button>
           <button
             type="button"
             onClick={onClose}
-            className="btn-primary py-2 px-5 text-sm"
+            className="btn-primary min-h-11 px-6 text-sm"
           >
             Concluir
           </button>
@@ -356,7 +381,7 @@ function CardInstallments({ row, onUpdate }) {
           <div className="flex items-center gap-1 shrink-0">
             <button
               type="button"
-              className="text-xs text-brand-600 font-semibold px-2 py-1 hover:underline"
+              className="min-h-11 min-w-11 text-sm text-brand-700 font-semibold px-2 hover:underline"
               onClick={() => {
                 setDraft({ ...p, current: String(p.current), total: String(p.total) });
                 setOriginalValue(p.value);
@@ -370,7 +395,7 @@ function CardInstallments({ row, onUpdate }) {
             <button
               type="button"
               aria-label={`Remover parcela ${p.name}`}
-              className="text-slate-400 hover:text-rose-600 px-2 py-1 text-sm"
+              className="text-slate-500 hover:text-rose-600 min-w-11 min-h-11 text-base"
               onClick={() => {
                 if (window.confirm('Remover este detalhamento? O total da fatura não será alterado.')) {
                   onUpdate({ installments: row.installments.filter(item => item.id !== p.id) });

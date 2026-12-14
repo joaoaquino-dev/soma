@@ -54,25 +54,32 @@ export default function Auth({ recovery = false, onRecovered, onRecoveryRequeste
   }
 
   return (
-    <main className="min-h-screen flex items-center justify-center px-4 py-12 sm:py-20" style={{ background: 'radial-gradient(120% 90% at 50% 0%, #3a3935 0%, #1f1e1c 55%, #0e0e0d 100%)' }}>
-      <div className="soma-rise w-full max-w-md bg-slate-50 rounded-2xl shadow-[0_2px_2px_rgba(0,0,0,.25),0_30px_60px_-20px_rgba(0,0,0,.65),inset_0_1px_0_rgba(255,255,255,1)] p-7 sm:p-8 space-y-6">
-        <div>
+    <main className="min-h-screen bg-canvas lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      <aside className="soma-hero !rounded-none lg:!rounded-r-[28px] text-white px-6 pt-8 pb-10 lg:px-14 lg:py-16 flex flex-col justify-between gap-10 lg:min-h-screen">
+        <span className="[&_.soma-wordmark]:!text-white [&_.soma-tagline]:!text-brand-200/80">
           <Brand />
-        </div>
-
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
-            Um mês de cada vez.
+        </span>
+        <div className="soma-rise">
+          <h1 className="font-serif text-4xl lg:text-6xl font-medium leading-[1.05] tracking-tight">
+            Um mês<br />de cada vez.
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed">
-            Contas, faturas e planos no mesmo lugar. Acesse no celular ou no computador.
+          <p className="mt-4 text-base text-brand-200/85 max-w-sm leading-relaxed">
+            Contas, faturas e parcelas no mesmo lugar, no celular e no computador.
           </p>
         </div>
+        <p className="hidden lg:block text-sm text-brand-200/70 tabular-nums">Saldo previsto, dia a dia, sem planilha.</p>
+      </aside>
+
+      <div className="flex items-start lg:items-center justify-center px-6 py-8 lg:px-14">
+        <div className="soma-rise w-full max-w-sm space-y-6">
+          <h2 className="font-serif text-2xl font-semibold text-slate-900">
+            {({ login: 'Entrar', signup: 'Criar conta', reset: 'Recuperar acesso', verify: 'Confirmar link', password: 'Nova senha' })[mode]}
+          </h2>
 
         <form onSubmit={submit} className="space-y-4">
           {!['verify', 'password'].includes(mode) && (
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              <label className="block text-sm font-medium text-slate-700 mb-1.5">
                 E-mail
               </label>
               <input
@@ -82,14 +89,14 @@ export default function Auth({ recovery = false, onRecovered, onRecoveryRequeste
                 value={email}
                 onChange={e => setEmail(e.target.value)}
                 placeholder="seu@email.com"
-                className="field rounded-xl text-sm"
+                className="field !min-h-12 text-base"
               />
             </div>
           )}
 
           {['login', 'signup', 'password'].includes(mode) && (
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              <label className="block text-sm font-medium text-slate-700 mb-1.5">
                 {mode === 'password' ? 'Nova senha' : 'Senha'}
               </label>
               <input
@@ -100,14 +107,14 @@ export default function Auth({ recovery = false, onRecovered, onRecoveryRequeste
                 value={password}
                 onChange={e => setPassword(e.target.value)}
                 placeholder="Mínimo de 8 caracteres"
-                className="field rounded-xl text-sm"
+                className="field !min-h-12 text-base"
               />
             </div>
           )}
 
           {mode === 'verify' && (
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              <label className="block text-sm font-medium text-slate-700 mb-1.5">
                 Link recebido no e-mail
               </label>
               <input
@@ -116,14 +123,14 @@ export default function Auth({ recovery = false, onRecovered, onRecoveryRequeste
                 value={link}
                 onChange={e => setLink(e.target.value)}
                 placeholder="Cole o endereço recebido no e-mail"
-                className="field rounded-xl text-sm"
+                className="field !min-h-12 text-base"
               />
             </div>
           )}
 
           <button
             disabled={busy}
-            className="btn-primary w-full py-3 text-sm"
+            className="btn-primary w-full h-12 rounded-xl text-base font-semibold"
           >
             {busy
               ? 'Aguarde…'
@@ -147,7 +154,7 @@ export default function Auth({ recovery = false, onRecovered, onRecoveryRequeste
           <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200 text-xs">
             <button
               type="button"
-              className="font-bold text-brand-700 hover:underline"
+              className="min-h-11 font-semibold text-brand-800 hover:underline underline-offset-4"
               onClick={() => setMode(mode === 'signup' ? 'login' : 'signup')}
             >
               {mode === 'signup' ? 'Já tenho uma conta' : 'Criar nova conta'}
@@ -155,7 +162,7 @@ export default function Auth({ recovery = false, onRecovered, onRecoveryRequeste
             <div className="flex gap-2">
               <button
                 type="button"
-                className="text-slate-500 hover:text-brand-700 transition-colors"
+                className="min-h-11 text-slate-600 hover:text-brand-800 transition-colors duration-120"
                 onClick={() => setMode('reset')}
               >
                 Esqueci a senha
@@ -163,7 +170,7 @@ export default function Auth({ recovery = false, onRecovered, onRecoveryRequeste
               <span className="text-slate-300">·</span>
               <button
                 type="button"
-                className="text-slate-500 hover:text-brand-700 transition-colors"
+                className="min-h-11 text-slate-600 hover:text-brand-800 transition-colors duration-120"
                 onClick={() => setMode('verify')}
               >
                 Validar link
@@ -171,6 +178,7 @@ export default function Auth({ recovery = false, onRecovered, onRecoveryRequeste
             </div>
           </div>
         )}
+        </div>
       </div>
     </main>
   );
