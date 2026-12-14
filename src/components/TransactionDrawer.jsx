@@ -155,6 +155,20 @@ export default function TransactionDrawer({ row, income, onClose, onUpdate, onDe
             {dueDayError && <p className="text-xs text-rose-600 mt-1">{dueDayError}</p>}
           </div>
 
+          {income && row.received && (
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">
+                Recebido de verdade (previsto {formatBRL(row.value)})
+              </label>
+              <MoneyInput
+                label={`Recebido real de ${row.name || 'renda'}`}
+                value={row.actual ?? row.value}
+                onChange={actual => onUpdate({ actual })}
+                className="text-sm bg-slate-50 !text-left"
+              />
+            </div>
+          )}
+
           {!income && row.type === 'installment' && (
             <div className="p-3 bg-slate-50 border border-slate-200/80 rounded-xl space-y-2.5">
               <p className="text-xs font-semibold text-slate-700">Controle de parcelas</p>
