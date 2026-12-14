@@ -103,3 +103,17 @@ export function forecastInstallments(data, month, count = 6) {
     return { month: shiftMonth(month, offset), total, freed: money(current - total), ending: parcels.filter(p => p.current + offset === p.total).map(p => p.name).filter(Boolean) };
   });
 }
+
+// Histórico (só leitura): totais dos últimos `count` meses até `endMonth`, a partir das linhas salvas.
+export function monthHistory(rows, endMonth, count = 12) {
+  const byMonth = new Map();
+  for (const row of rows || []) {
+    try { byMonth.set(row.month, totals(normalizeData(row.data, { regenerateIds: false }))); } catch {}
+  }
+  return Array.from({ length: count }, (_, i) => {
+    const month = shiftMonth(endMonth, i - count + 1);
+    const t = byMonth.get(month);
+    return t ? { month, exists: true, totalIncome: t.totalIncome, totalExpense: t.totalExpense, balance: t.balance }
+      : { month, exists: false, totalIncome: 0, totalExpense: 0, balance: 0 };
+  });
+}

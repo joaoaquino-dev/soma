@@ -11,6 +11,7 @@ import Auth from './components/Auth';
 import MonthReview from './components/MonthReview';
 import QuickAddModal from './components/QuickAddModal';
 import MonthInsightsCard from './components/MonthInsightsCard';
+import History from './components/History';
 
 export default function App() {
   const [session, setSession] = useState(null);
@@ -77,11 +78,11 @@ function Finance({ user }) {
 
   const isEmpty = !f.income.length && !f.expense.length;
 
-  function exportData() {
-    const url = URL.createObjectURL(new Blob([JSON.stringify({ month, ...f.data }, null, 2)], { type: 'application/json' }));
+  function exportData(data = f.data, suffix = '') {
+    const url = URL.createObjectURL(new Blob([JSON.stringify({ month, ...data }, null, 2)], { type: 'application/json' }));
     const a = document.createElement('a');
     a.href = url;
-    a.download = `soma-${month}.json`;
+    a.download = `soma-${month}${suffix}.json`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -238,15 +239,46 @@ function Finance({ user }) {
         {f.error && (
           <div role="alert" className="bg-rose-50 border border-rose-200 text-rose-800 rounded-xl p-3 text-xs sm:text-sm flex items-center justify-between gap-2">
             <span>{f.error}</span>
-            {f.dirty && (
+            {f.dirty && f.saveIssue === 'conflict' ? (
+              <div className="flex flex-wrap gap-1.5 shrink-0">
+                <button className="btn-secondary text-xs py-1 px-3" onClick={() => exportData(f.data, '-minhas-alteracoes')}>
+                  Baixar minhas alterações
+                </button>
+                <button
+                  className="btn-primary text-xs py-1 px-3"
+                  disabled={f.busy || f.saving}
+                  onClick={() => {
+                    if (window.confirm('Carregar a versão da nuvem? As alterações deste aparelho serão descartadas (baixe-as antes, se quiser).')) {
+                      f.load(false, { discardDraft: true });
+                    }
+                  }}
+                >
+                  Carregar versão da nuvem
+                </button>
+              </div>
+            ) : f.dirty && (
               <button
                 className="btn-primary text-xs py-1 px-3 shrink-0"
                 disabled={f.busy || f.saving}
                 onClick={f.save}
               >
-                Tentar salvar
+                Tentar agora
               </button>
             )}
+          </div>
+        )}
+
+        {f.staleDraft && f.loaded && (
+          <div role="status" className="bg-amber-50 border border-amber-200 text-amber-900 rounded-xl p-3 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-2">
+            <span>Encontramos alterações deste aparelho que não chegaram a ser salvas, feitas sobre uma versão anterior do mês.</span>
+            <div className="flex gap-1.5 shrink-0">
+              <button className="btn-secondary text-xs py-1 px-3" onClick={() => exportData(f.staleDraft, '-nao-salvas')}>
+                Baixar
+              </button>
+              <button className="text-xs text-slate-500 hover:text-rose-700 px-2" onClick={f.dismissStaleDraft}>
+                Descartar
+              </button>
+            </div>
           </div>
         )}
 
@@ -321,11 +353,13 @@ function Finance({ user }) {
 
             <Forecast data={f.data} month={month} />
 
+            <History userId={user.id} month={month} data={f.data} />
+
             {!isEmpty && <MonthInsightsCard key={month} month={month} data={f.data} compact />}
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200">
               <div className="flex flex-wrap gap-2">
-                <button type="button" className="btn-secondary text-xs py-1.5" onClick={exportData}>
+                <button type="button" className="btn-secondary text-xs py-1.5" onClick={() => exportData()}>
                   Exportar backup (.json)
                 </button>
                 <label className={`btn-secondary text-xs py-1.5 cursor-pointer ${f.busy ? 'opacity-50' : ''}`}>
@@ -382,17 +416,20 @@ function Finance({ user }) {
 }
 
 function CloudStatus({ f, onDiscardRefresh }) {
+  const conflict = f.saveIssue === 'conflict';
   const state = f.saving
     ? { label: 'Salvando…', dot: 'bg-amber-500', text: 'text-amber-800' }
-    : f.dirty
-      ? { label: 'Pendente', dot: 'bg-amber-500', text: 'text-amber-800' }
-      : f.error
-        ? { label: 'Erro', dot: 'bg-rose-600', text: 'text-rose-700' }
-        : { label: 'Sincronizado', dot: 'bg-positive-600', text: 'text-slate-500' };
+    : f.dirty && f.saveIssue
+      ? { label: conflict ? 'Conflito' : 'Offline', dot: 'bg-rose-500', text: 'text-rose-700', title: conflict ? 'Conflito com outro dispositivo' : 'Sem conexão: salvaremos quando voltar' }
+      : f.dirty
+        ? { label: 'Pendente', dot: 'bg-amber-500', text: 'text-amber-800' }
+        : f.error
+          ? { label: 'Erro', dot: 'bg-rose-600', text: 'text-rose-700' }
+          : { label: 'Sincronizado', dot: 'bg-positive-600', text: 'text-slate-500' };
   const synced = !f.saving && !f.dirty && !f.error;
   return (
     <div className="flex items-center gap-1">
-      <span title={synced ? 'Dados sincronizados na nuvem' : state.label} className={`inline-flex items-center gap-1.5 px-1.5 text-xs font-medium ${state.text}`}>
+      <span title={synced ? 'Dados sincronizados na nuvem' : (state.title || state.label)} className={`inline-flex items-center gap-1.5 px-1.5 text-xs font-medium ${state.text}`}>
         <span className={`w-1.5 h-1.5 rounded-full ${state.dot}`} />
         <span className="hidden sm:inline">{state.label}</span>
       </span>

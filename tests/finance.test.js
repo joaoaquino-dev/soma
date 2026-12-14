@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { shiftMonth, normalizeData, money } from '../src/utils/finance.js';
+import { shiftMonth, normalizeData, money, monthHistory } from '../src/utils/finance.js';
 import { applyBRLMask, parseBRLMask, formatBRL } from '../src/utils/currency.js';
 test('mês anterior cruza o ano sem perder histórico', () => {
   assert.equal(shiftMonth('2027-01', -1), '2026-12');
@@ -118,4 +118,14 @@ test('previsão exclui avulsas e fixas, respeita última parcela e não altera o
   assert.equal(rows[0].freed, 70);
   assert.equal(rows[0].ending.length, 1);
   assert.equal(JSON.stringify(source), before);
+});
+
+test('monthHistory fills 12 months ending at the given month and skips invalid rows', () => {
+  const ok = { version: 2, income: [{ name: 'Salário', value: 5000 }], expense: [{ name: 'Aluguel', value: 1800, type: 'fixed' }] };
+  const h = monthHistory([{ month: '2026-11', data: ok }, { month: '2026-03', data: { bad: true } }], '2026-11');
+  assert.equal(h.length, 12);
+  assert.equal(h[0].month, '2025-12');
+  assert.equal(h[11].month, '2026-11');
+  assert.deepEqual(h[11], { month: '2026-11', exists: true, totalIncome: 5000, totalExpense: 1800, balance: 3200 });
+  assert.equal(h.find(x => x.month === '2026-03').exists, false);
 });

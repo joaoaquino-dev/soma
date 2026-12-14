@@ -69,3 +69,21 @@ test('unsaved draft is restored after reload when server revision matches', asyn
   const h2=harness({storage});const f2=await h2.ready();
   assert.equal(f2.dirty,true);assert.equal(f2.expense.length,1);assert.equal(f2.expense[0].name,'Luz');assert.equal(f2.expense[0].value,180);
 });
+test('network failure retries automatically and clears the issue on success', async () => {
+  const h=harness();let f=await h.ready();let calls=0;
+  h.setRpc(async()=>{calls++;return calls===1?{error:{message:'Failed to fetch'}}:{data:1,error:null};});
+  f.add('expense');h.render();h.tick();await new Promise(setImmediate);f=h.render();
+  assert.equal(f.saveIssue,'network');assert.match(f.error,/conexão/);assert.equal(f.dirty,true);
+  h.tick();await new Promise(setImmediate);f=h.render();
+  assert.equal(calls,2);assert.equal(f.saveIssue,null);assert.equal(f.error,'');assert.equal(f.dirty,false);
+});
+test('conflict does not retry and draft from an older revision is surfaced, not silently dropped', async () => {
+  const storage=new Map();
+  const h1=harness({storage});let f1=await h1.ready();
+  h1.setRpc(async()=>({error:{message:'CONFLICT'}}));
+  f1.add('expense');f1=h1.render();f1.update('expense',f1.expense[0].id,{name:'Luz',value:90});h1.render();h1.tick();await new Promise(setImmediate);f1=h1.render();
+  assert.equal(f1.saveIssue,'conflict');
+  const h2=harness({storage,queryResult:{data:{data:finance.emptyMonth(),revision:3},error:null}});let f2=await h2.ready();
+  assert.equal(f2.dirty,false);assert.equal(f2.staleDraft.expense[0].name,'Luz');
+  f2.dismissStaleDraft();f2=h2.render();assert.equal(f2.staleDraft,null);assert.equal(storage.size,0);
+});

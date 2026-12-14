@@ -45,6 +45,9 @@ async function invokeGemini(body) {
       const ctx = await error.context?.json?.();
       if (ctx?.error) message = ctx.error;
     } catch {}
+    if (error.context?.status === 403) {
+      throw new Error(message || 'A IA ainda não está liberada para a sua conta. Peça ao João para liberar o seu acesso.');
+    }
 
     if (message) throw new Error(message);
     if (error.message?.includes('Failed to send a request') || error.message?.includes('404')) {

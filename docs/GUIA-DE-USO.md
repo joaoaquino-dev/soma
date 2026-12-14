@@ -77,6 +77,8 @@ supabase functions deploy gemini-assistant --no-verify-jwt
 
 Opcionalmente, defina o secret `GEMINI_MODEL` para fixar um modelo específico (por padrão usa `gemini-3.5-flash-lite` com fallback automático para `gemini-3.8-flash` e `gemini-flash-latest`).
 
+Para proteger a cota do Gemini, defina o secret `ALLOWED_EMAILS` com os e-mails que podem usar a IA, separados por vírgula (ex.: `supabase secrets set ALLOWED_EMAILS="voce@exemplo.com"`). Sem ele, qualquer conta logada pode usar o assistente.
+
 ### Acompanhamento
 
 Use **⋯** na conta para abrir repetição, vencimento e parcelas. O valor e o pagamento ficam acessíveis na linha. A **Previsão de parcelas** projeta seis meses apenas com as parcelas cadastradas no mês selecionado; exclui fixas e novas compras e não consulta nem substitui os meses já salvos.

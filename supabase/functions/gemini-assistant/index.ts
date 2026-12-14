@@ -168,6 +168,16 @@ Deno.serve(async req => {
     return jsonResponse({ error: 'Sessão inválida ou expirada.' }, 401);
   }
 
+  // Opcional: ALLOWED_EMAILS="a@x.com,b@y.com" restringe a IA a essas contas (protege a cota do Gemini).
+  // Sem a variável, qualquer usuário logado continua podendo usar (comportamento anterior).
+  const allowedEmails = (Deno.env.get('ALLOWED_EMAILS') || '')
+    .split(',')
+    .map(e => e.trim().toLowerCase())
+    .filter(Boolean);
+  if (allowedEmails.length && !allowedEmails.includes((user.email || '').toLowerCase())) {
+    return jsonResponse({ error: 'A IA ainda não está liberada para a sua conta. Peça ao João para liberar o seu acesso.', code: 'AI_NOT_ALLOWED' }, 403);
+  }
+
   let body;
   try {
     body = await req.json();
