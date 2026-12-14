@@ -10,7 +10,7 @@ export default function Brand() {
         </defs>
         <rect width="40" height="40" rx="10" fill="url(#soma-tile)" />
         <rect x="0.5" y="0.5" width="39" height="39" rx="9.5" fill="none" stroke="#ffffff" strokeOpacity="0.18" />
-        <path d="M20 11v18M11 20h18" stroke="#f6f4ef" strokeWidth="3.2" strokeLinecap="square" />
+        <path d="M20 11v18M11 20h18" stroke="#c49a5a" strokeWidth="3.2" strokeLinecap="square" />
       </svg>
       <span>
         <span className="soma-wordmark text-brand-900">
