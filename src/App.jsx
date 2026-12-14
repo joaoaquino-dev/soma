@@ -152,7 +152,7 @@ function Finance({ user }) {
   const prepareButton = (
     <button
       type="button"
-      className="text-xs font-semibold text-white/90 hover:text-white underline-offset-4 hover:underline disabled:opacity-40 disabled:no-underline"
+      className="min-h-11 inline-flex items-center text-sm font-medium text-white/90 hover:text-white underline-offset-4 hover:underline disabled:opacity-40 disabled:no-underline"
       disabled={f.busy || f.saving || f.dirty || isEmpty}
       title={f.dirty ? 'Aguarde o salvamento automático para preparar o próximo mês' : 'Avançar parcelas e repetir contas fixas'}
       onClick={() => setReview(true)}
