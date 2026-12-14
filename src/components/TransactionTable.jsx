@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { formatBRL } from '../utils/currency';
 import { EXPENSE_TYPES, dueDate, dueStatus, money } from '../utils/finance';
 import Money from './Money';
 import MoneyInput from './MoneyInput';
@@ -12,10 +13,16 @@ export default function TransactionTable({ kind, rows, total, month, onAdd, onUp
   const [showDone, setShowDone] = useState(false);
   // Ao marcar pago, a linha fica no lugar por um instante para o selo confirmar antes de ir para "Pagas".
   const [held, setHeld] = useState(() => new Set());
+  const timers = useRef(new Map());
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
   const hold = id => {
     setHeld(prev => new Set(prev).add(id));
-    setTimeout(() => setHeld(prev => { const next = new Set(prev); next.delete(id); return next; }), 800);
+    clearTimeout(timers.current.get(id));
+    timers.current.set(id, setTimeout(() => setHeld(prev => { const next = new Set(prev); next.delete(id); return next; }), 800));
   };
+  // O drawer vive aqui (não na linha) para não fechar quando a linha troca de grupo.
+  const [drawerId, setDrawerId] = useState(null);
+  const drawerRow = rows.find(r => r.id === drawerId);
   const open = r => (held.has(r.id) ? { ...r, paid: false, received: false } : r);
   const term = searchKey(search);
   const filtering = !!term || typeFilter !== 'all';
@@ -35,6 +42,8 @@ export default function TransactionTable({ kind, rows, total, month, onAdd, onUp
         { key: 'open', title: income ? 'A receber' : 'A vencer', rows: shown.filter(r => !isDone(r) && !(!income && dueStatus(open(r), month))) },
         { key: 'done', title: income ? 'Recebidas' : 'Pagas', rows: shown.filter(isDone), collapsible: true },
       ].filter(Boolean).filter(g => g.rows.length);
+  const fixedTotal = income ? 0 : money(rows.filter(r => r.type === 'fixed').reduce((s, r) => s + r.value, 0));
+  const cardTotal = income ? 0 : money(rows.filter(r => r.type === 'card').reduce((s, r) => s + r.value, 0));
   const groupSum = list => money(list.reduce((sum, r) => sum + (income && r.received ? r.actual ?? r.value : r.value), 0));
 
   return (
@@ -45,7 +54,7 @@ export default function TransactionTable({ kind, rows, total, month, onAdd, onUp
         </h2>
         <div className="flex items-center gap-1">
           <Money value={total} className="text-sm font-medium text-slate-900 mr-1" centsClass="text-slate-500" />
-          {!reviewing && rows.length > 4 && (
+          {!reviewing && (rows.length > 4 || filtering) && (
             <button
               type="button"
               aria-expanded={showFilters}
@@ -57,6 +66,14 @@ export default function TransactionTable({ kind, rows, total, month, onAdd, onUp
           )}
         </div>
       </div>
+
+      {!income && !reviewing && (fixedTotal > 0 || cardTotal > 0) && (
+        <p className="px-4 pb-2 -mt-1 flex flex-wrap gap-x-4 text-xs text-slate-500 tabular-nums">
+          {fixedTotal > 0 && <span>Fixas <strong className="font-medium text-slate-700">{formatBRL(fixedTotal)}</strong></span>}
+          {cardTotal > 0 && <span>Cartões <strong className="font-medium text-slate-700">{formatBRL(cardTotal)}</strong></span>}
+          {total - fixedTotal - cardTotal > 0.005 && <span>Variáveis e outras <strong className="font-medium text-slate-700">{formatBRL(money(total - fixedTotal - cardTotal))}</strong></span>}
+        </p>
+      )}
 
       {showFilters && !reviewing && (
         <div className="px-4 pb-3 flex flex-wrap items-center gap-2">
@@ -130,6 +147,7 @@ export default function TransactionTable({ kind, rows, total, month, onAdd, onUp
                     }}
                     onDelete={() => onDelete(row.id)}
                     reviewing={reviewing}
+                    onOpen={() => setDrawerId(row.id)}
                   />
                 ))}
               </div>
@@ -137,6 +155,22 @@ export default function TransactionTable({ kind, rows, total, month, onAdd, onUp
           </div>
         );
       })}
+
+      {drawerRow && (
+        <TransactionDrawer
+          row={drawerRow}
+          income={income}
+          onClose={() => setDrawerId(null)}
+          onUpdate={patch => {
+            if (patch.paid || patch.received) hold(drawerRow.id);
+            onUpdate(drawerRow.id, patch);
+          }}
+          onDelete={() => {
+            setDrawerId(null);
+            onDelete(drawerRow.id);
+          }}
+        />
+      )}
 
       <div className="border-t border-slate-200/70">
         <button
@@ -160,8 +194,7 @@ function searchKey(text) {
   return String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 }
 
-function Row({ row, income, month, onUpdate, onDelete, reviewing }) {
-  const [showDrawer, setShowDrawer] = useState(false);
+function Row({ row, income, month, onUpdate, onOpen, reviewing }) {
   const done = income ? row.received : row.paid;
   const status = dueStatus(row, month);
   const date = dueDate(month, row.dueDay);
@@ -220,7 +253,7 @@ function Row({ row, income, month, onUpdate, onDelete, reviewing }) {
         <button
           type="button"
           aria-label={`Detalhes de ${row.name || 'item'}`}
-          onClick={() => setShowDrawer(true)}
+          onClick={onOpen}
           className={`relative mt-0.5 -mb-1 min-h-6 min-w-11 max-w-full after:content-[''] after:absolute after:inset-x-0 after:-inset-y-2.5 text-left text-xs rounded hover:underline underline-offset-4 ${
             status === 'Atrasado' ? 'text-rose-700 font-medium' : status === 'Vence hoje' ? 'text-amber-800 font-medium' : 'text-slate-500'
           }`}
@@ -239,18 +272,6 @@ function Row({ row, income, month, onUpdate, onDelete, reviewing }) {
         />
       </div>
 
-      {showDrawer && (
-        <TransactionDrawer
-          row={row}
-          income={income}
-          onClose={() => setShowDrawer(false)}
-          onUpdate={onUpdate}
-          onDelete={() => {
-            setShowDrawer(false);
-            onDelete();
-          }}
-        />
-      )}
     </article>
   );
 }

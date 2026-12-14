@@ -220,9 +220,9 @@ export default function QuickAddModal({ cards = [], initial = {}, onAddRow, onAd
               value={aiText}
               onChange={e => setAiText(e.target.value)}
               onKeyDown={e => {
-                if (e.key === 'Enter' && (aiText.trim() || aiFile) && !aiLoading) {
+                if (e.key === 'Enter') {
                   e.preventDefault();
-                  handleAiFill();
+                  if ((aiText.trim() || aiFile) && !aiLoading) handleAiFill();
                 }
               }}
               placeholder="Ex.: Mercado 185,40 dia 12 ou Tênis 3x 120"

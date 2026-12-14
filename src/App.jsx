@@ -285,7 +285,7 @@ function Finance({ user }) {
             </aside>
 
             <div className="space-y-4 min-w-0">
-              <QuickBar disabled={f.busy} onAddRow={handleQuickAddRow} onOpenSheet={setSheet} onDone={setNotice} />
+              <QuickBar disabled={f.busy} onAddRow={handleQuickAddRow} onOpenSheet={setSheet} />
 
               <fieldset disabled={f.busy} className="grid grid-cols-1 gap-4">
                 {['expense', 'income'].map(kind => (

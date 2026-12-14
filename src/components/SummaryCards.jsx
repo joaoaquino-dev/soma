@@ -24,10 +24,10 @@ export default function SummaryCards({
       <div className="px-5 pt-5 pb-5 lg:px-6 lg:pt-6">
         <p className="text-xs font-medium text-brand-200/80">Saldo previsto</p>
         <p
-          aria-label={formatBRL(balance)}
           className={`mt-2 text-[2.75rem] lg:text-5xl font-medium leading-none break-words ${negative ? 'text-rose-200' : 'text-white'}`}
         >
-          <Money value={balance} centsClass="text-[0.55em] opacity-55 font-normal" />
+          <span className="sr-only">{formatBRL(balance)}</span>
+          <span aria-hidden="true"><Money value={balance} centsClass="text-[0.55em] opacity-55 font-normal" /></span>
         </p>
         <p className="mt-3 text-sm text-brand-200/80 tabular-nums">
           {dailyAllowance
@@ -35,12 +35,13 @@ export default function SummaryCards({
             : 'Rendas menos despesas do mês'}
         </p>
         {overdue > 0 && (
-          <a
-            href="#vencidas"
+          <button
+            type="button"
+            onClick={() => document.getElementById('vencidas')?.scrollIntoView({ block: 'start' })}
             className="mt-4 inline-flex items-center min-h-11 -my-1 text-sm font-medium text-rose-200 underline underline-offset-4 decoration-rose-200/40 hover:decoration-rose-200"
           >
             {overdue === 1 ? '1 conta vencida' : `${overdue} contas vencidas`} →
-          </a>
+          </button>
         )}
       </div>
 
