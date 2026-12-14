@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
 import { parseQuickEntry } from '../utils/quickEntry';
+import { monthName } from '../utils/activeMonth';
 
 // Barra de entrada: "mercado 85,90" + Enter lança uma despesa; "+ freela 900" lança uma renda.
 // Sem valor reconhecido, abre a folha completa com a descrição já preenchida.
 // A gravação passa pelo mesmo onAddRow do modal; nada paralelo.
-export default function QuickBar({ disabled, onAddRow, onOpenSheet }) {
+export default function QuickBar({ month = '', disabled, onAddRow, onOpenSheet }) {
   const [text, setText] = useState('');
   const [done, setDone] = useState('');
+  const targetName = month ? monthName(month) : '';
   useEffect(() => {
     if (!done) return;
     const t = setTimeout(() => setDone(''), 2500);
@@ -19,7 +21,7 @@ export default function QuickBar({ disabled, onAddRow, onOpenSheet }) {
     if (!entry.name && !entry.value) return onOpenSheet({ kind: entry.kind });
     if (!entry.name || !entry.value) return onOpenSheet({ name: entry.name, value: entry.value, kind: entry.kind });
     onAddRow(entry.kind, { name: entry.name, value: entry.value, dueDay: null, ...(entry.kind === 'expense' ? { type: 'variable' } : {}) });
-    setDone(`${entry.kind === 'income' ? 'Renda' : 'Despesa'} lançada: ${entry.name}`);
+    setDone(`${entry.kind === 'income' ? 'Renda' : 'Despesa'} lançada${targetName ? ` em ${targetName}` : ''}: ${entry.name}`);
     setText('');
   }
 
@@ -39,7 +41,7 @@ export default function QuickBar({ disabled, onAddRow, onOpenSheet }) {
           enterKeyHint="send"
           autoComplete="off"
           onChange={e => setText(e.target.value)}
-          placeholder="Ex.: mercado 85,90"
+          placeholder={targetName ? `Lançar em ${targetName} · ex.: mercado 85,90` : 'Ex.: mercado 85,90'}
           className="field flex-1 min-w-0 !h-12 sm:!h-11 text-base sm:!border-0 sm:!bg-transparent sm:!shadow-none"
         />
         <button type="button" disabled={disabled} onClick={() => onOpenSheet({})} className="min-h-11 px-3 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors duration-120">

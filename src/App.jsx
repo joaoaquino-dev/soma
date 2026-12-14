@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { supabase } from './lib/supabase';
 import { useFinanceData } from './hooks/useFinanceData';
 import { monthKey, normalizeData, shiftMonth, dueStatus, newRow, money } from './utils/finance';
+import { isMonthSettled, monthName, readSavedWorkingMonth, resolveInitialMonth, saveWorkingMonth } from './utils/activeMonth';
 import { formatBRL } from './utils/currency';
 import Brand from './components/Brand';
 import MonthBar from './components/MonthBar';
@@ -49,11 +50,54 @@ export default function App() {
 }
 
 function Finance({ user }) {
-  const [month, setMonth] = useState(() => monthKey());
+  const todayMonth = monthKey();
+  const initialSaved = useRef(readSavedWorkingMonth(user.id, todayMonth));
+  const [month, setMonth] = useState(() => initialSaved.current || todayMonth);
   const f = useFinanceData(user.id, month);
   const [notice, setNotice] = useState('');
   const [review, setReview] = useState(false);
   const [sheet, setSheet] = useState(null);
+  const [nextMonthState, setNextMonthState] = useState({ forMonth: '', exists: false });
+  const autoAdvancedRef = useRef(Boolean(initialSaved.current && initialSaved.current > todayMonth));
+  const nextMonth = shiftMonth(month, 1);
+  const nextMonthKnown = nextMonthState.forMonth === month;
+  const nextMonthExists = nextMonthKnown && nextMonthState.exists;
+  const settled = f.loaded && isMonthSettled(f.data);
+
+  useEffect(() => {
+    let cancelled = false;
+    supabase
+      .from('finance_months')
+      .select('month')
+      .eq('user_id', user.id)
+      .eq('month', nextMonth)
+      .maybeSingle()
+      .then(({ data: row }) => {
+        if (!cancelled) setNextMonthState({ forMonth: month, exists: Boolean(row) });
+      })
+      .catch(() => {
+        if (!cancelled) setNextMonthState({ forMonth: month, exists: false });
+      });
+    return () => { cancelled = true; };
+  }, [user.id, month, nextMonth]);
+
+  useEffect(() => {
+    if (autoAdvancedRef.current || !f.loaded || !nextMonthKnown || month !== todayMonth) return;
+    autoAdvancedRef.current = true;
+    const resolved = resolveInitialMonth({
+      savedMonth: initialSaved.current,
+      todayMonth,
+      currentData: f.data,
+      nextMonthExists,
+    });
+    if (resolved.month !== month) {
+      saveWorkingMonth(user.id, resolved.month, todayMonth);
+      setMonth(resolved.month);
+      const from = monthName(todayMonth);
+      const to = monthName(resolved.month);
+      setNotice(`${from.charAt(0).toUpperCase()}${from.slice(1)} já está quitado. Abrimos ${to} para suas próximas contas.`);
+    }
+  }, [user.id, f.loaded, f.data, nextMonthKnown, nextMonthExists, month, todayMonth]);
 
   const [legacy, setLegacy] = useState(() => {
     try {
@@ -74,6 +118,7 @@ function Finance({ user }) {
   async function navigateMonth(next) {
     if (f.busy || f.saving || !/^\d{4}-(0[1-9]|1[0-2])$/.test(next)) return;
     if (f.dirty && !(await f.save())) return;
+    saveWorkingMonth(user.id, next, monthKey());
     setMonth(next);
     setNotice('');
   }
@@ -150,7 +195,17 @@ function Finance({ user }) {
     );
   }
 
-  const prepareButton = (
+  const nextLabel = monthName(nextMonth);
+  const prepareButton = nextMonthExists ? (
+    <button
+      type="button"
+      className="min-h-11 inline-flex items-center text-sm font-medium text-white/90 hover:text-white underline-offset-4 hover:underline disabled:opacity-40 disabled:no-underline"
+      disabled={f.busy || f.saving}
+      onClick={() => navigateMonth(nextMonth)}
+    >
+      Ir para {nextLabel} →
+    </button>
+  ) : (
     <button
       type="button"
       className="min-h-11 inline-flex items-center text-sm font-medium text-white/90 hover:text-white underline-offset-4 hover:underline disabled:opacity-40 disabled:no-underline"
@@ -158,7 +213,7 @@ function Finance({ user }) {
       title={f.dirty ? 'Aguarde o salvamento automático para preparar o próximo mês' : 'Avançar parcelas e repetir contas fixas'}
       onClick={() => setReview(true)}
     >
-      Preparar próximo mês →
+      Preparar {nextLabel} →
     </button>
   );
 
@@ -192,7 +247,7 @@ function Finance({ user }) {
         </div>
       </header>
 
-      <MonthBar month={month} disabled={f.busy || f.saving} onNavigate={navigateMonth} />
+      <MonthBar month={month} settled={settled} disabled={f.busy || f.saving} onNavigate={navigateMonth} />
 
       <main className="max-w-6xl mx-auto px-3.5 py-4 space-y-4">
 
@@ -285,7 +340,28 @@ function Finance({ user }) {
             </aside>
 
             <div className="space-y-4 min-w-0">
-              <QuickBar disabled={f.busy} onAddRow={handleQuickAddRow} onOpenSheet={setSheet} />
+              {settled && month === todayMonth && nextMonthKnown && !nextMonthExists && (
+                <div className="surface p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-l-2 border-l-positive-600">
+                  <div className="space-y-0.5">
+                    <p className="text-sm font-semibold text-slate-900 capitalize">
+                      {monthName(month)} quitado
+                    </p>
+                    <p className="text-xs text-slate-600">
+                      Todas as contas deste mês estão pagas. Prepare {nextLabel} para lançar as despesas do próximo mês.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn-primary text-xs px-4 h-10 shrink-0"
+                    disabled={f.dirty || f.saving}
+                    onClick={() => setReview(true)}
+                  >
+                    Preparar {nextLabel} →
+                  </button>
+                </div>
+              )}
+
+              <QuickBar month={month} disabled={f.busy} onAddRow={handleQuickAddRow} onOpenSheet={setSheet} />
 
               <fieldset disabled={f.busy} className="grid grid-cols-1 gap-4">
                 {['expense', 'income'].map(kind => (
@@ -333,6 +409,7 @@ function Finance({ user }) {
 
       {sheet && (
         <QuickAddModal
+          month={month}
           cards={f.expense.filter(row => row.type === 'card')}
           onAddRow={handleQuickAddRow}
           onAddToCard={handleAddToCard}
@@ -345,15 +422,16 @@ function Finance({ user }) {
         <MonthReview
           source={f.data}
           sourceMonth={month}
-          targetMonth={shiftMonth(month, 1)}
+          targetMonth={nextMonth}
           onClose={() => setReview(false)}
           onCreate={async draft => {
-            const next = shiftMonth(month, 1);
-            const result = await f.createMonth(next, draft);
+            const result = await f.createMonth(nextMonth, draft);
             if (result.ok) {
+              saveWorkingMonth(user.id, nextMonth, monthKey());
+              setNextMonthState({ forMonth: month, exists: true });
               setReview(false);
-              setMonth(next);
-              setNotice('Próximo mês criado e salvo com sucesso!');
+              setMonth(nextMonth);
+              setNotice(`${nextLabel.charAt(0).toUpperCase()}${nextLabel.slice(1)} criado e salvo com sucesso!`);
             }
             return result;
           }}

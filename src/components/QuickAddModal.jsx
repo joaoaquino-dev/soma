@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { EXPENSE_TYPES } from '../utils/finance';
+import { EXPENSE_TYPES, monthLabel } from '../utils/finance';
 import { formatBRL } from '../utils/currency';
 import { parseQuickAddWithAI } from '../lib/gemini';
 import MoneyInput from './MoneyInput';
 
-export default function QuickAddModal({ cards = [], initial = {}, onAddRow, onAddToCard, onClose }) {
+export default function QuickAddModal({ month = '', cards = [], initial = {}, onAddRow, onAddToCard, onClose }) {
   const dialog = useRef(null);
   const [kind, setKind] = useState(initial.kind || 'expense');
   const [type, setType] = useState('variable');
@@ -140,7 +140,10 @@ export default function QuickAddModal({ cards = [], initial = {}, onAddRow, onAd
         <div className="px-5 pt-3 sm:pt-5">
           <div className="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-2 sm:hidden" />
           <div className="flex items-center justify-between">
-            <h3 id="quick-add-title" className="font-serif font-semibold text-brand-800 text-xl">Novo lançamento</h3>
+            <div>
+              <h3 id="quick-add-title" className="font-serif font-semibold text-brand-800 text-xl">Novo lançamento</h3>
+              {month && <p className="text-xs text-slate-500 capitalize">Para {monthLabel(month)}</p>}
+            </div>
             <button type="button" onClick={onClose} aria-label="Fechar" className="w-11 h-11 -mr-2 rounded-full text-slate-500 hover:bg-slate-100 flex items-center justify-center text-sm transition-colors duration-120">✕</button>
           </div>
         </div>

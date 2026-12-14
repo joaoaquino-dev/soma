@@ -1,5 +1,15 @@
 # 🔄 Handoff entre IAs (Claude ⇄ Gemini/Antigravity ⇄ Codex)
 
+### 2026-12-14 10:48 — Gemini/Antigravity
+- **Feito:** Fluxo inteligente de mês ativo para não travar no mês atual quando ele já foi quitado (ou quando o usuário já está lançando contas do mês seguinte):
+  - `src/utils/activeMonth.js`: `isMonthSettled`, `resolveInitialMonth` (avança automaticamente para o próximo mês se o atual estiver 100% pago e o próximo existir), `readSavedWorkingMonth`/`saveWorkingMonth` (lembra o mês de trabalho atual ou futuro no `localStorage`, ignorando consultas a meses passados) e `monthContext`/`monthName`.
+  - `src/App.jsx`: checa se o próximo mês já existe na nuvem; auto-avança quando o mês atual está quitado e o próximo já existe; exibe banner de "Mês quitado" com CTA `Preparar <mês> →` quando o próximo ainda não foi criado; botão do cartão focal alterna entre `Ir para <mês> →` (se já existe) e `Preparar <mês> →` (se não existe).
+  - `src/components/MonthBar.jsx`: exibe selo de contexto temporal (`Mês atual`, `Quitado`, `Próximo mês`, `Mês passado`) e troca botão `Hoje` por `Mês atual`.
+  - `src/components/QuickBar.jsx` e `src/components/QuickAddModal.jsx`: exibem o mês de destino no placeholder, no aviso de confirmação e no subtítulo do modal para eliminar dúvida sobre onde o lançamento vai cair.
+- **Regras intactas:** `useFinanceData.js`, `createMonth` e concorrência otimista intocados; nenhuma migration; 39/39 testes passando (`tests/activeMonth.test.js` adicionado) e `npm run build` ok.
+- **Arquivos:** src/utils/activeMonth.js, tests/activeMonth.test.js, src/App.jsx, src/components/MonthBar.jsx, src/components/QuickBar.jsx, src/components/QuickAddModal.jsx
+- **Próximo passo:** João validar no uso real (e fazer commit/push quando quiser publicar no GitHub Pages).
+
 ### 2026-12-14 — Claude (UX fase 2, branch feature/ux-fase-2)
 - **Feito:** mudança estrutural, não só cor. Mês virou título de navegação fixo (MonthBar) e desktop em duas colunas; cartão focal com saldo grande e centavos atenuados (Money.jsx); lista agrupada em Vencidas/A vencer/Pagas (Pagas recolhida), linhas sem chips/⋯/×, detalhes e exclusão só no drawer, "Recebido real" movido para o drawer; barra "Lançar" (QuickBar, texto livre "mercado 85,90", "+" vira renda, interpretador local em src/utils/quickEntry.js com testes) no lugar do botão flutuante; folha de lançamento com valor em destaque e "Mais detalhes"; Forecast/History como seções leves; resumo do "Preparar próximo mês" em um objeto focal; login em duas áreas. Lançar despesa comum: 4 toques antes, 2 agora (barra + Lançar; 1 com Enter).
 - **Regras intactas:** `git diff main -- src/hooks src/lib` vazio; a barra grava pelo mesmo handleQuickAddRow do modal; "somar compra" continua só no cartão (modal/drawer); Preparar próximo mês mantém o mesmo onCreate/createMonth.
