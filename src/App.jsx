@@ -11,6 +11,7 @@ import Forecast from './components/Forecast';
 import Auth from './components/Auth';
 import MonthReview from './components/MonthReview';
 import QuickAddModal from './components/QuickAddModal';
+import QuickBar from './components/QuickBar';
 import MonthInsightsCard from './components/MonthInsightsCard';
 import History from './components/History';
 
@@ -52,7 +53,7 @@ function Finance({ user }) {
   const f = useFinanceData(user.id, month);
   const [notice, setNotice] = useState('');
   const [review, setReview] = useState(false);
-  const [showQuickAdd, setShowQuickAdd] = useState(false);
+  const [sheet, setSheet] = useState(null);
 
   const [legacy, setLegacy] = useState(() => {
     try {
@@ -162,13 +163,13 @@ function Finance({ user }) {
   );
 
   return (
-    <div className="soma-app min-h-screen pb-24 sm:pb-12 text-slate-900">
+    <div className="soma-app min-h-screen pb-28 sm:pb-12 text-slate-900">
       <header className="bg-canvas">
         <div className="max-w-6xl mx-auto px-3.5 py-2 flex justify-between gap-2 items-center">
           <Brand />
 
           <div className="flex gap-1.5 sm:gap-3 items-center">
-            {f.loaded && (<button type="button" className="hidden sm:inline-flex btn-secondary text-xs px-3" disabled={f.busy} onClick={() => setShowQuickAdd(true)}>+ Novo lançamento</button>)}
+            {f.loaded && (<button type="button" className="hidden sm:inline-flex btn-secondary text-xs px-3" disabled={f.busy} onClick={() => setSheet({})}>+ Novo lançamento</button>)}
             <CloudStatus f={f} onDiscardRefresh={() => { if (discard()) f.load(false, { discardDraft: true }); }} />
 
             <span className="text-xs text-slate-500 truncate hidden sm:block max-w-44">
@@ -284,6 +285,8 @@ function Finance({ user }) {
             </aside>
 
             <div className="space-y-4 min-w-0">
+              <QuickBar disabled={f.busy} onAddRow={handleQuickAddRow} onOpenSheet={setSheet} onDone={setNotice} />
+
               <fieldset disabled={f.busy} className="grid grid-cols-1 gap-4">
                 {['expense', 'income'].map(kind => (
                   <TransactionTable
@@ -301,7 +304,7 @@ function Finance({ user }) {
 
               {isEmpty && (
                 <p className="text-xs sm:text-sm text-slate-500 text-center py-3">
-                  Mês vazio. Adicione lançamentos acima ou toque em <strong>+</strong> no celular.
+                  Mês vazio. Digite na barra <strong>Lançar</strong> (ex.: mercado 85,90) ou use Preparar próximo mês no mês anterior.
                 </p>
               )}
 
@@ -328,21 +331,13 @@ function Finance({ user }) {
         )}
       </main>
 
-      <button
-        type="button"
-        aria-label="Adicionar lançamento rápido"
-        onClick={() => setShowQuickAdd(true)}
-        className="btn-primary fixed bottom-5 right-4 sm:hidden z-40 w-14 h-14 !rounded-2xl !p-0 !text-3xl font-light"
-      >
-        +
-      </button>
-
-      {showQuickAdd && (
+      {sheet && (
         <QuickAddModal
           cards={f.expense.filter(row => row.type === 'card')}
           onAddRow={handleQuickAddRow}
           onAddToCard={handleAddToCard}
-          onClose={() => setShowQuickAdd(false)}
+          initial={sheet}
+          onClose={() => setSheet(null)}
         />
       )}
 
