@@ -117,12 +117,12 @@ export default function QuickAddModal({ cards = [], onAddRow, onAddToCard, onClo
       onClick={event => {
         if (event.target === dialog.current) onClose();
       }}
-      className="m-0 mt-auto sm:m-auto w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-t-3xl sm:rounded-2xl bg-white p-5 shadow-raised backdrop:bg-[#0b110e]/50"
+      className="m-0 mt-auto sm:m-auto w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-t-3xl sm:rounded-2xl bg-white p-5 shadow-raised backdrop:bg-[#161614]/50"
     >
       <div className="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-3 sm:hidden" />
 
       <div className="flex items-center justify-between mb-3.5">
-        <h3 id="quick-add-title" className="font-bold text-palmeiras-800 text-base">
+        <h3 id="quick-add-title" className="font-serif font-semibold text-brand-800 text-lg">
           Novo lançamento
         </h3>
         <button
@@ -135,9 +135,9 @@ export default function QuickAddModal({ cards = [], onAddRow, onAddToCard, onClo
         </button>
       </div>
 
-      <div className="mb-3.5 p-3 rounded-xl bg-palmeiras-50/70 border border-palmeiras-200/70 space-y-2">
+      <div className="mb-3.5 p-3 rounded-xl bg-brand-50/70 border border-brand-200/70 space-y-2">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-palmeiras-800">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-brand-800">
             Preencher com IA (texto ou comprovante)
           </span>
           {aiFile && (
@@ -212,15 +212,15 @@ export default function QuickAddModal({ cards = [], onAddRow, onAddToCard, onClo
           </button>
         </div>
         {aiFile && (
-          <p className="text-[11px] text-palmeiras-700 truncate">
+          <p className="text-[11px] text-positive-700 truncate">
             Anexo: <strong>{aiFile.name}</strong>
           </p>
         )}
         {aiError && <p role="alert" className="text-[11px] text-rose-700 font-medium">{aiError}</p>}
-        {aiNote && <p role="status" className="text-[11px] text-palmeiras-700 font-medium">✓ {aiNote}</p>}
+        {aiNote && <p role="status" className="text-[11px] text-positive-700 font-medium">✓ {aiNote}</p>}
       </div>
 
-      <div className="grid grid-cols-2 gap-1.5 p-1 bg-palmeiras-50 rounded-xl mb-3.5 border border-palmeiras-200/50">
+      <div className="grid grid-cols-2 gap-1.5 p-1 bg-brand-50 rounded-xl mb-3.5 border border-brand-200/50">
         <button
           type="button"
           onClick={() => setKind('expense')}
@@ -238,7 +238,7 @@ export default function QuickAddModal({ cards = [], onAddRow, onAddToCard, onClo
           onClick={() => setKind('income')}
           className={`py-2 text-xs font-bold uppercase tracking-wider rounded-lg transition-all flex items-center justify-center gap-1.5 ${
             kind === 'income'
-              ? 'bg-palmeiras-600 text-white shadow-xs'
+              ? 'bg-positive-600 text-white shadow-xs'
               : 'text-slate-500 hover:text-slate-800'
           }`}
         >
@@ -255,7 +255,7 @@ export default function QuickAddModal({ cards = [], onAddRow, onAddToCard, onClo
               value={targetCardId}
               onChange={e => setTargetCardId(e.target.value)}
               className={`field rounded-xl text-sm ${
-                selectedCard ? 'bg-palmeiras-50 border-palmeiras-300 font-semibold text-palmeiras-900' : 'bg-slate-50'
+                selectedCard ? 'bg-brand-50 border-brand-300 font-semibold text-brand-900' : 'bg-slate-50'
               }`}
             >
               <option value="">Criar nova despesa</option>

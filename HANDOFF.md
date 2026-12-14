@@ -6,6 +6,11 @@ Entradas mais recentes no topo. Formato: `### 2026-12-14 — Claude
 
 ### AAAA-MM-DD HH:MM — [IA]` → Feito / Arquivos / Próximo passo
 
+### 2026-12-14 — Claude
+- **Feito:** Identidade visual trocada (o João liberou a regra do Palmeiras). Direção "papel algodão e nanquim" (consultada com advisor e agy): fundo #f6f4ef, cartão focal em grafite, acento latão, tokens separados `brand`/`accent`/`positive`/`rose` (verde agora só significa entrada). Fontes: Newsreader (marca, títulos de modal) + IBM Plex Sans. Estrutura do redesign anterior (commit 4da04ef) mantida. Skill `soma` atualizada.
+- **Arquivos:** tailwind.config.js, src/index.css, index.html, public/soma.svg, src/App.jsx, src/components/*, .claude/skills/soma/SKILL.md
+- **Próximo passo:** `public/apple-touch-icon.png` ainda é o ícone verde antigo (raster, precisa regerar a partir de soma.svg). Revisar em celular real e abrir PR quando o João pedir.
+
 ### 2026-12-01 15:30 — Claude
 - **Feito:** CLAUDE.md e GEMINI.md passam a ler só as 3 primeiras entradas do HANDOFF.md (economia de tokens). Nenhum código alterado.
 - **Arquivos:** CLAUDE.md, GEMINI.md, HANDOFF.md

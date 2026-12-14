@@ -26,11 +26,11 @@ export default function SummaryCards({
     >
       <div className="relative px-4 pt-2.5 pb-4 sm:px-6 sm:pt-3 sm:pb-5">
         {top && <div className="-ml-2 mb-3">{top}</div>}
-        <p className="text-[11px] font-semibold text-palmeiras-200/80">Saldo previsto</p>
+        <p className="text-[11px] font-semibold text-brand-200/80">Saldo previsto</p>
         <p className={`num mt-1 text-[2.5rem] sm:text-6xl font-medium leading-none break-words ${negative ? 'text-rose-200' : 'text-white'}`}>
           {formatBRL(balance)}
         </p>
-        <p className="mt-2 text-xs text-palmeiras-200/75 tabular-nums">
+        <p className="mt-2 text-xs text-brand-200/75 tabular-nums">
           {dailyAllowance
             ? `~${formatBRL(dailyAllowance.dailyValue)} por dia, nos ${dailyAllowance.daysLeft} dias restantes`
             : 'Rendas menos despesas do mês'}
@@ -42,7 +42,7 @@ export default function SummaryCards({
         <Figure label="Rendas" value={formatBRL(totalIncome)} detail={`Falta ${formatBRL(toReceive)}`} title={`Recebido ${formatBRL(receivedTotal)}`} />
         <Figure label="Despesas" value={formatBRL(totalExpense)} detail={`Falta ${formatBRL(toPay)}`} title={`Pago ${formatBRL(paidTotal)}`} divided />
         <div className="px-3 py-2.5 sm:px-5 border-l border-white/10">
-          <dt className="text-palmeiras-200/75">Comprometido</dt>
+          <dt className="text-brand-200/75">Comprometido</dt>
           <dd className="num mt-0.5 text-sm sm:text-base font-medium" style={{ color: progress.hero }}>
             {pct.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%
           </dd>
@@ -52,7 +52,7 @@ export default function SummaryCards({
               style={{ width: `${Math.min(pct, 100)}%`, background: progress.hero }}
             />
           </div>
-          <dd className="mt-1 text-[10px] text-palmeiras-200/70">{progress.label}</dd>
+          <dd className="mt-1 text-[10px] text-brand-200/70">{progress.label}</dd>
         </div>
       </dl>
     </section>
@@ -62,9 +62,9 @@ export default function SummaryCards({
 function Figure({ label, value, detail, title, divided = false }) {
   return (
     <div className={`px-3 py-2.5 sm:px-5 min-w-0 ${divided ? 'border-l border-white/10' : ''}`} title={title}>
-      <dt className="text-palmeiras-200/75">{label}</dt>
+      <dt className="text-brand-200/75">{label}</dt>
       <dd className="num mt-0.5 text-sm sm:text-base font-medium truncate">{value}</dd>
-      <dd className="mt-1 text-[10px] text-palmeiras-200/70 tabular-nums truncate">{detail}</dd>
+      <dd className="mt-1 text-[10px] text-brand-200/70 tabular-nums truncate">{detail}</dd>
     </div>
   );
 }
@@ -74,9 +74,9 @@ function getProgressTheme(pct) {
     return { barColor: 'bg-rose-600', textColor: 'text-rose-700', badgeBg: 'bg-rose-100', label: 'Crítico', hero: '#ffb4a8' };
   }
   if (pct >= 80) {
-    return { barColor: 'bg-gold-500', textColor: 'text-amber-800', badgeBg: 'bg-amber-100', label: 'Atenção', hero: '#f1cf7a' };
+    return { barColor: 'bg-accent-500', textColor: 'text-amber-800', badgeBg: 'bg-amber-100', label: 'Atenção', hero: '#f1cf7a' };
   }
-  return { barColor: 'bg-palmeiras-600', textColor: 'text-palmeiras-600', badgeBg: 'bg-palmeiras-100', label: 'Saudável', hero: '#bde1cc' };
+  return { barColor: 'bg-positive-600', textColor: 'text-positive-600', badgeBg: 'bg-positive-100', label: 'Saudável', hero: '#a8d9c0' };
 }
 
 function calculateCurrentMonthDaily(balance, month) {

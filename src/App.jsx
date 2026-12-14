@@ -167,7 +167,7 @@ function Finance({ user }) {
           value={month}
           disabled={f.busy || f.saving}
           onChange={e => navigateMonth(e.target.value)}
-          className={`border-0 bg-transparent text-xs sm:text-sm font-bold py-1 px-1.5 focus:ring-0 cursor-pointer ${dark ? 'text-white [color-scheme:dark]' : 'text-palmeiras-800'}`}
+          className={`border-0 bg-transparent text-xs sm:text-sm font-bold py-1 px-1.5 focus:ring-0 cursor-pointer ${dark ? 'text-white [color-scheme:dark]' : 'text-brand-800'}`}
         />
         <button
           className={`w-9 h-9 rounded-lg flex items-center justify-center disabled:opacity-40 transition-colors font-bold ${arrow}`}
@@ -179,7 +179,7 @@ function Finance({ user }) {
         </button>
         {month !== monthKey() && (
           <button
-            className={`text-xs font-bold px-2 py-1 rounded-lg transition-colors ${dark ? 'text-gold-100 hover:bg-white/10' : 'text-palmeiras-600 hover:bg-palmeiras-50'}`}
+            className={`text-xs font-bold px-2 py-1 rounded-lg transition-colors ${dark ? 'text-accent-100 hover:bg-white/10' : 'text-brand-600 hover:bg-brand-50'}`}
             disabled={f.busy || f.saving}
             onClick={() => navigateMonth(monthKey())}
           >
@@ -217,7 +217,7 @@ function Finance({ user }) {
             </span>
 
             <button
-              className="text-xs text-slate-500 hover:text-palmeiras-600 font-semibold px-2 py-1.5 rounded-lg hover:bg-palmeiras-50 transition-colors"
+              className="text-xs text-slate-500 hover:text-brand-600 font-semibold px-2 py-1.5 rounded-lg hover:bg-brand-50 transition-colors"
               disabled={f.busy || f.saving}
               onClick={async () => {
                 if (!f.saving && (!f.dirty || (await f.save()))) {
@@ -251,7 +251,7 @@ function Finance({ user }) {
         )}
 
         {notice && (
-          <p role="status" className="bg-white text-palmeiras-800 border border-slate-200 border-l-2 border-l-palmeiras-600 p-2.5 rounded-xl text-xs sm:text-sm flex justify-between items-center shadow-2xs">
+          <p role="status" className="bg-white text-brand-800 border border-slate-200 border-l-2 border-l-brand-600 p-2.5 rounded-xl text-xs sm:text-sm flex justify-between items-center shadow-2xs">
             {notice}
             <button aria-label="Fechar aviso" className="px-2 font-bold text-slate-400 hover:text-slate-700" onClick={() => setNotice('')}>×</button>
           </p>
@@ -388,7 +388,7 @@ function CloudStatus({ f, onDiscardRefresh }) {
       ? { label: 'Pendente', dot: 'bg-amber-500', text: 'text-amber-800' }
       : f.error
         ? { label: 'Erro', dot: 'bg-rose-600', text: 'text-rose-700' }
-        : { label: 'Sincronizado', dot: 'bg-palmeiras-600', text: 'text-slate-500' };
+        : { label: 'Sincronizado', dot: 'bg-positive-600', text: 'text-slate-500' };
   const synced = !f.saving && !f.dirty && !f.error;
   return (
     <div className="flex items-center gap-1">
@@ -403,7 +403,7 @@ function CloudStatus({ f, onDiscardRefresh }) {
           aria-label="Recarregar dados da nuvem"
           disabled={f.busy || f.saving}
           onClick={onDiscardRefresh}
-          className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-palmeiras-700 hover:bg-slate-100 transition-colors text-sm"
+          className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-brand-700 hover:bg-slate-100 transition-colors text-sm"
         >
           ↻
         </button>

@@ -98,7 +98,7 @@ export default function TransactionTable({ kind, rows, total, month, onAdd, onUp
       <div className="px-3.5 py-1.5 border-t border-slate-200/70">
         <button
           type="button"
-          className="inline-flex items-center gap-1.5 py-1.5 text-xs font-semibold text-slate-500 hover:text-palmeiras-700 transition-colors"
+          className="inline-flex items-center gap-1.5 py-1.5 text-xs font-semibold text-slate-500 hover:text-brand-700 transition-colors"
           onClick={() => {
             setFilter('all');
             setTypeFilter('all');
@@ -141,8 +141,8 @@ function Row({ row, income, month, onUpdate, onDelete, reviewing }) {
             }}
             className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 border transition-all active:scale-90 ${
               done
-                ? 'bg-palmeiras-600 border-palmeiras-700 text-white shadow-[inset_0_1px_0_rgba(255,255,255,.25)]'
-                : 'border-slate-300 bg-slate-50 shadow-inset hover:border-palmeiras-600'
+                ? 'bg-positive-600 border-positive-700 text-white shadow-[inset_0_1px_0_rgba(255,255,255,.25)]'
+                : 'border-slate-300 bg-slate-50 shadow-inset hover:border-brand-600'
             }`}
           >
             {done && (
@@ -211,7 +211,7 @@ function Row({ row, income, month, onUpdate, onDelete, reviewing }) {
           type="button"
           aria-label={`Detalhes de ${row.name || 'item'}`}
           onClick={() => setShowDrawer(true)}
-          className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-palmeiras-700 hover:bg-slate-100 transition-colors shrink-0 text-base font-bold"
+          className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-brand-700 hover:bg-slate-100 transition-colors shrink-0 text-base font-bold"
         >
           ⋯
         </button>

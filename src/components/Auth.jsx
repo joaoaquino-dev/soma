@@ -54,7 +54,7 @@ export default function Auth({ recovery = false, onRecovered, onRecoveryRequeste
   }
 
   return (
-    <main className="min-h-screen flex items-center justify-center px-4 py-12 sm:py-20" style={{ background: 'radial-gradient(120% 90% at 50% 0%, #00663a 0%, #003a20 55%, #00180d 100%)' }}>
+    <main className="min-h-screen flex items-center justify-center px-4 py-12 sm:py-20" style={{ background: 'radial-gradient(120% 90% at 50% 0%, #3a3935 0%, #1f1e1c 55%, #0e0e0d 100%)' }}>
       <div className="soma-rise w-full max-w-md bg-slate-50 rounded-2xl shadow-[0_2px_2px_rgba(0,0,0,.25),0_30px_60px_-20px_rgba(0,0,0,.65),inset_0_1px_0_rgba(255,255,255,1)] p-7 sm:p-8 space-y-6">
         <div>
           <Brand />
@@ -138,7 +138,7 @@ export default function Auth({ recovery = false, onRecovered, onRecoveryRequeste
         </form>
 
         {message && (
-          <p role="status" className="text-xs font-medium bg-white border border-slate-200 border-l-2 border-l-palmeiras-600 text-slate-800 p-3.5 rounded-xl break-words leading-relaxed">
+          <p role="status" className="text-xs font-medium bg-white border border-slate-200 border-l-2 border-l-brand-600 text-slate-800 p-3.5 rounded-xl break-words leading-relaxed">
             {message}
           </p>
         )}
@@ -147,7 +147,7 @@ export default function Auth({ recovery = false, onRecovered, onRecoveryRequeste
           <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200 text-xs">
             <button
               type="button"
-              className="font-bold text-palmeiras-700 hover:underline"
+              className="font-bold text-brand-700 hover:underline"
               onClick={() => setMode(mode === 'signup' ? 'login' : 'signup')}
             >
               {mode === 'signup' ? 'Já tenho uma conta' : 'Criar nova conta'}
@@ -155,7 +155,7 @@ export default function Auth({ recovery = false, onRecovered, onRecoveryRequeste
             <div className="flex gap-2">
               <button
                 type="button"
-                className="text-slate-500 hover:text-palmeiras-700 transition-colors"
+                className="text-slate-500 hover:text-brand-700 transition-colors"
                 onClick={() => setMode('reset')}
               >
                 Esqueci a senha
@@ -163,7 +163,7 @@ export default function Auth({ recovery = false, onRecovered, onRecoveryRequeste
               <span className="text-slate-300">·</span>
               <button
                 type="button"
-                className="text-slate-500 hover:text-palmeiras-700 transition-colors"
+                className="text-slate-500 hover:text-brand-700 transition-colors"
                 onClick={() => setMode('verify')}
               >
                 Validar link

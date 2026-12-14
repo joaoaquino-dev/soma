@@ -46,7 +46,7 @@ export default function Forecast({ data, month }) {
                     <td className="py-2.5 px-1 capitalize font-medium text-slate-800">
                       {monthLabel(row.month)}
                       {row.ending.length > 0 && (
-                        <span className="block text-[10px] text-palmeiras-700 font-semibold normal-case mt-0.5">
+                        <span className="block text-[10px] text-positive-700 font-semibold normal-case mt-0.5">
                           Encerra: {row.ending.join(', ')}
                         </span>
                       )}
@@ -54,7 +54,7 @@ export default function Forecast({ data, month }) {
                     <td className="text-right py-2.5 px-2 num font-medium text-slate-900">
                       {formatBRL(row.total)}
                     </td>
-                    <td className="text-right py-2.5 px-1 num font-medium text-palmeiras-700">
+                    <td className="text-right py-2.5 px-1 num font-medium text-positive-700">
                       {row.freed > 0 ? `+${formatBRL(row.freed)}` : formatBRL(row.freed)}
                     </td>
                   </tr>
