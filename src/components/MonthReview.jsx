@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { monthLabel, newRow, prepareNextMonth, totals } from '../utils/finance';
-import { formatBRL } from '../utils/currency';
 import TransactionTable from './TransactionTable';
+import Money from './Money';
 import MonthInsightsCard from './MonthInsightsCard';
 
 export default function MonthReview({ source, sourceMonth, targetMonth, onClose, onCreate }) {
@@ -69,15 +69,9 @@ export default function MonthReview({ source, sourceMonth, targetMonth, onClose,
           </button>
         </div>
 
-        {/* Card informativo */}
-        <div className="bg-white border border-slate-200 border-l-2 border-l-brand-600 rounded-2xl p-4 text-xs sm:text-sm text-slate-700 shadow-2xs space-y-1.5 leading-relaxed">
-          <p>
-            Contas fixas e variáveis repetem o valor como previsão. Rendas usam o último valor recebido real.
-          </p>
-          <p>
-            Cartões trazem somente as parcelas vigentes. Compras avulsas não se repetem.
-          </p>
-        </div>
+        <p className="text-sm text-slate-600 leading-relaxed">
+          Contas fixas e variáveis repetem o valor como previsão; rendas usam o último valor recebido real. Cartões trazem só as parcelas vigentes, e compras avulsas não se repetem.
+        </p>
 
         {!!(ended.length + endedParcels.length) && (
           <div className="bg-amber-50 border border-amber-200/80 rounded-2xl p-3.5 text-xs text-amber-900">
@@ -86,21 +80,25 @@ export default function MonthReview({ source, sourceMonth, targetMonth, onClose,
           </div>
         )}
 
-        {/* Resumo do Próximo Mês */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
-          {[
-            ['Rendas previstas', summary.totalIncome, 'text-positive-700'],
-            ['Despesas previstas', summary.totalExpense, 'text-rose-700'],
-            ['Saldo previsto', summary.balance, summary.balance < 0 ? 'text-rose-600' : 'text-positive-700'],
-          ].map(([label, value, colorClass]) => (
-            <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-2xs" key={label}>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{label}</p>
-              <strong className={`text-xl font-bold tabular-nums block mt-1 ${colorClass}`}>
-                {formatBRL(value)}
-              </strong>
+        {/* Resumo do próximo mês: um objeto focal, não três cartões iguais */}
+        <section aria-label="Resumo do próximo mês" className="soma-hero text-white">
+          <div className="px-5 pt-4 pb-4">
+            <p className="text-xs font-medium text-brand-200/80">Saldo previsto</p>
+            <p className={`mt-1 text-4xl font-medium leading-none ${summary.balance < 0 ? 'text-rose-200' : 'text-white'}`}>
+              <Money value={summary.balance} centsClass="text-[0.55em] opacity-55 font-normal" />
+            </p>
+          </div>
+          <dl className="grid grid-cols-2 border-t border-white/10 bg-black/10 text-sm">
+            <div className="px-5 py-3">
+              <dt className="text-brand-200/80">Rendas</dt>
+              <dd><Money value={summary.totalIncome} className="font-medium" centsClass="opacity-60" /></dd>
             </div>
-          ))}
-        </div>
+            <div className="px-5 py-3 border-l border-white/10">
+              <dt className="text-brand-200/80">Despesas</dt>
+              <dd><Money value={summary.totalExpense} className="font-medium" centsClass="opacity-60" /></dd>
+            </div>
+          </dl>
+        </section>
 
         <MonthInsightsCard
           month={sourceMonth}
