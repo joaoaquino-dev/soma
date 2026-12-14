@@ -64,23 +64,23 @@ export default function History({ userId, month, data }) {
         {history && (
           <>
             <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-500">
-              <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-palmeiras-600" /> Rendas</span>
+              <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-positive-600" /> Rendas</span>
               <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-rose-400" /> Despesas</span>
               {withData.length > 1 && <span>Média de despesas: <strong className="text-slate-700">{formatBRL(avgExpense)}</strong></span>}
             </div>
             <ul className="space-y-1.5">
               {history.map(h => (
                 <li key={h.month} className="grid grid-cols-[3.25rem_1fr_6.5rem] items-center gap-2 text-xs">
-                  <span className={`font-mono ${h.month === month ? 'font-bold text-palmeiras-800' : 'text-slate-500'}`}>{shortLabel(h.month)}</span>
+                  <span className={`font-mono ${h.month === month ? 'font-bold text-brand-800' : 'text-slate-500'}`}>{shortLabel(h.month)}</span>
                   {h.exists ? (
                     <div className="space-y-0.5" title={`Rendas ${formatBRL(h.totalIncome)} · Despesas ${formatBRL(h.totalExpense)}`}>
-                      <div className="h-2 rounded-full bg-palmeiras-600" style={{ width: `${(h.totalIncome / max) * 100}%` }} />
+                      <div className="h-2 rounded-full bg-positive-600" style={{ width: `${(h.totalIncome / max) * 100}%` }} />
                       <div className="h-2 rounded-full bg-rose-400" style={{ width: `${(h.totalExpense / max) * 100}%` }} />
                     </div>
                   ) : (
                     <span className="text-slate-300">sem dados</span>
                   )}
-                  <span className={`text-right tabular-nums font-semibold ${!h.exists ? 'text-slate-300' : h.balance < 0 ? 'text-rose-600' : 'text-palmeiras-700'}`}>
+                  <span className={`text-right tabular-nums font-semibold ${!h.exists ? 'text-slate-300' : h.balance < 0 ? 'text-rose-600' : 'text-positive-700'}`}>
                     {h.exists ? formatBRL(h.balance) : '—'}
                   </span>
                 </li>

@@ -22,11 +22,10 @@ export default function MonthInsightsCard({ month, data, nextMonth = null, nextD
   }
 
   return (
-    <div className={`bg-white border border-palmeiras-200/80 rounded-2xl ${compact ? 'p-3.5' : 'p-4'} space-y-2.5 shadow-2xs`}>
+    <div className={`surface ${compact ? 'p-3.5' : 'p-4'} space-y-2.5`}>
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div className="min-w-0">
-          <p className="text-xs font-bold text-palmeiras-800 flex items-center gap-1.5">
-            <span className="inline-block w-2 h-2 rounded-full bg-palmeiras-600" />
+          <p className="text-xs font-bold text-brand-800 flex items-center gap-1.5">
             Diagnóstico do mês com IA
           </p>
           <p className="text-[11px] text-slate-500">
@@ -37,7 +36,7 @@ export default function MonthInsightsCard({ month, data, nextMonth = null, nextD
           type="button"
           disabled={loading || !hasData}
           onClick={handleAnalyze}
-          className="btn-secondary text-xs py-1.5 px-3 font-semibold text-palmeiras-700 border-palmeiras-200 hover:bg-palmeiras-50 shrink-0 disabled:opacity-50"
+          className="btn-secondary text-xs px-3 font-semibold text-brand-700 shrink-0 disabled:opacity-50"
         >
           {loading ? 'Analisando…' : insights ? 'Atualizar análise' : 'Analisar mês'}
         </button>
@@ -50,9 +49,9 @@ export default function MonthInsightsCard({ month, data, nextMonth = null, nextD
       )}
 
       {insights && (
-        <div className="bg-palmeiras-50/70 border border-palmeiras-200/70 rounded-xl p-3 space-y-2 text-xs text-slate-700">
+        <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 shadow-inset space-y-2 text-xs text-slate-700">
           {insights.headline && (
-            <p className="font-bold text-palmeiras-900">{insights.headline}</p>
+            <p className="font-bold text-brand-900">{insights.headline}</p>
           )}
           {insights.highlights.length > 0 && (
             <ul className="space-y-1 list-disc pl-4 text-slate-700">
@@ -62,7 +61,7 @@ export default function MonthInsightsCard({ month, data, nextMonth = null, nextD
             </ul>
           )}
           {insights.tip && (
-            <p className="pt-1.5 border-t border-palmeiras-200/60 text-palmeiras-800 font-medium">
+            <p className="pt-1.5 border-t border-brand-200/60 text-brand-800 font-medium">
               Dica: {insights.tip}
             </p>
           )}

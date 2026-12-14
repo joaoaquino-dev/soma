@@ -87,14 +87,14 @@ export default function TransactionDrawer({ row, income, onClose, onUpdate, onDe
       onClick={event => {
         if (event.target === dialog.current) onClose();
       }}
-      className="m-0 mt-auto sm:m-auto w-full max-w-lg rounded-t-3xl sm:rounded-2xl bg-white p-0 shadow-2xl max-h-[85dvh] overflow-hidden backdrop:bg-slate-900/40 backdrop:backdrop-blur-xs"
+      className="m-0 mt-auto sm:m-auto w-full max-w-lg rounded-t-3xl sm:rounded-2xl bg-white p-0 shadow-raised max-h-[85dvh] overflow-hidden backdrop:bg-[#161614]/50"
     >
       <div className="p-4 sm:p-5 overflow-y-auto max-h-[85dvh]">
         <div className="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-3 sm:hidden" />
 
         <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
           <div className="min-w-0">
-            <h3 id="drawer-title" className="font-bold text-palmeiras-800 text-base truncate">
+            <h3 id="drawer-title" className="font-serif font-semibold text-brand-800 text-lg truncate">
               {row.name || 'Sem nome'}
             </h3>
             <p className="text-xs text-slate-400">Repetição, vencimento e parcelamentos</p>
@@ -111,14 +111,14 @@ export default function TransactionDrawer({ row, income, onClose, onUpdate, onDe
 
         <div className="space-y-3.5">
           {income ? (
-            <label className="flex items-center gap-3 p-3 bg-palmeiras-50 rounded-xl cursor-pointer">
+            <label className="flex items-center gap-3 p-3 bg-brand-50 rounded-xl cursor-pointer">
               <input
                 type="checkbox"
                 checked={row.recurring}
                 onChange={e => onUpdate({ recurring: e.target.checked })}
-                className="w-4 h-4 accent-palmeiras-600 rounded"
+                className="w-4 h-4 accent-brand-600 rounded"
               />
-              <span className="text-sm font-medium text-palmeiras-800">
+              <span className="text-sm font-medium text-brand-800">
                 Repetir esta renda automaticamente no próximo mês
               </span>
             </label>
@@ -178,7 +178,7 @@ export default function TransactionDrawer({ row, income, onClose, onUpdate, onDe
               <div>
                 <button
                   type="button"
-                  className="text-xs font-semibold text-palmeiras-600 hover:underline"
+                  className="text-xs font-semibold text-brand-600 hover:underline"
                   onClick={() => {
                     setAddingPurchase(!addingPurchase);
                     setAddedFeedback('');
@@ -213,7 +213,7 @@ export default function TransactionDrawer({ row, income, onClose, onUpdate, onDe
                   </form>
                 )}
                 {addedFeedback && (
-                  <p role="status" className="mt-2 text-xs font-medium text-palmeiras-700 bg-palmeiras-50 border border-palmeiras-200 rounded-lg px-2.5 py-1.5">
+                  <p role="status" className="mt-2 text-xs font-medium text-positive-700 bg-positive-50 border border-positive-200 rounded-lg px-2.5 py-1.5">
                     ✓ {addedFeedback}
                   </p>
                 )}
@@ -339,7 +339,7 @@ function CardInstallments({ row, onUpdate }) {
       </p>
 
       {feedback && (
-        <p role="status" className="text-xs font-medium text-palmeiras-700 bg-palmeiras-50 border border-palmeiras-200 rounded-lg px-2.5 py-1.5">
+        <p role="status" className="text-xs font-medium text-positive-700 bg-positive-50 border border-positive-200 rounded-lg px-2.5 py-1.5">
           ✓ {feedback}
         </p>
       )}
@@ -356,7 +356,7 @@ function CardInstallments({ row, onUpdate }) {
           <div className="flex items-center gap-1 shrink-0">
             <button
               type="button"
-              className="text-xs text-palmeiras-600 font-semibold px-2 py-1 hover:underline"
+              className="text-xs text-brand-600 font-semibold px-2 py-1 hover:underline"
               onClick={() => {
                 setDraft({ ...p, current: String(p.current), total: String(p.total) });
                 setOriginalValue(p.value);
@@ -393,7 +393,7 @@ function CardInstallments({ row, onUpdate }) {
             setError('');
             setFeedback('');
           }}
-          className="w-full py-2 text-xs text-palmeiras-600 font-semibold border border-dashed border-palmeiras-600/30 rounded-xl hover:bg-palmeiras-50"
+          className="w-full py-2 text-xs text-brand-600 font-semibold border border-dashed border-brand-600/30 rounded-xl hover:bg-brand-50"
         >
           + Cadastrar compra parcelada neste cartão
         </button>
@@ -508,13 +508,13 @@ function CardStatementImporter({ row, onUpdate }) {
           setOpen(prev => !prev);
           setError('');
         }}
-        className="w-full py-2 text-xs text-palmeiras-700 font-semibold bg-palmeiras-50/70 border border-palmeiras-200/80 rounded-xl hover:bg-palmeiras-50 transition-colors"
+        className="w-full py-2 text-xs text-brand-700 font-semibold bg-brand-50/70 border border-brand-200/80 rounded-xl hover:bg-brand-50 transition-colors"
       >
         {open ? 'Fechar leitor de fatura (IA)' : 'Importar parcelas da fatura com IA'}
       </button>
 
       {feedback && (
-        <p role="status" className="text-xs font-medium text-palmeiras-700 bg-palmeiras-50 border border-palmeiras-200 rounded-lg px-2.5 py-1.5">
+        <p role="status" className="text-xs font-medium text-positive-700 bg-positive-50 border border-positive-200 rounded-lg px-2.5 py-1.5">
           ✓ {feedback}
         </p>
       )}
@@ -605,7 +605,7 @@ function CardStatementImporter({ row, onUpdate }) {
                           onChange={e =>
                             setSelected(prev => prev.map((v, i) => (i === idx ? e.target.checked : v)))
                           }
-                          className="accent-palmeiras-600"
+                          className="accent-brand-600"
                         />
                         <span className="truncate font-medium text-slate-800">{p.name}</span>
                       </span>
