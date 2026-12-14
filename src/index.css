@@ -5,7 +5,7 @@
 @layer base {
   body {
     background-color: #f6f4ef;
-    background-image: linear-gradient(180deg, #f6f8f5 0, #f6f4ef 320px);
+    background-image: linear-gradient(180deg, #faf9f5 0, #f6f4ef 320px);
     background-repeat: no-repeat;
     color: #161614;
     font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
