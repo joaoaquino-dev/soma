@@ -204,7 +204,7 @@ function Finance({ user }) {
 
   return (
     <div className="soma-app min-h-screen pb-24 sm:pb-12 text-slate-900">
-      <header className="bg-canvas/90 sticky top-0 z-30">
+      <header className="bg-canvas sticky top-0 z-30">
         <div className="max-w-5xl mx-auto px-3.5 py-2 flex justify-between gap-2 items-center">
           <Brand />
 

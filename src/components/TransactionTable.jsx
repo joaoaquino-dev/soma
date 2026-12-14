@@ -22,9 +22,8 @@ export default function TransactionTable({ kind, rows, total, month, onAdd, onUp
 
   return (
     <section className="soma-rise surface overflow-hidden self-start">
-      <div className="px-3.5 py-2.5 border-b border-slate-200 bg-slate-50 flex flex-wrap gap-2 items-center justify-between">
+      <div className="px-3.5 py-3 flex flex-wrap gap-2 items-center justify-between">
         <h2 className="font-bold text-slate-900 flex items-center gap-2 text-sm">
-          <span className={`w-1 h-4 rounded-sm ${income ? 'bg-palmeiras-600' : 'bg-rose-600'}`} />
           {income ? 'Rendas' : 'Contas e Cartões'}
           <span className="text-xs font-normal text-slate-400">({rows.length})</span>
         </h2>
@@ -48,27 +47,25 @@ export default function TransactionTable({ kind, rows, total, month, onAdd, onUp
       )}
 
       {!reviewing && rows.length > 0 && (
-        <div className="px-3.5 py-2 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+        <div className="px-3.5 pb-2 border-b border-slate-200/70 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
           {!income ? (
             <select
               aria-label="Filtrar por tipo de despesa"
               value={typeFilter}
               onChange={e => setTypeFilter(e.target.value)}
-              className="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-xs text-slate-700 shadow-inset focus:bg-white"
+              className="bg-transparent border border-slate-200 rounded-lg px-2 py-1 text-xs text-slate-600 hover:bg-slate-50 focus:bg-white"
             >
               <option value="all">Todos os tipos</option>
               {Object.entries(EXPENSE_TYPES).map(([val, label]) => (
                 <option key={val} value={val}>{label}</option>
               ))}
             </select>
-          ) : (
-            <span className="font-medium text-slate-600">Filtrar:</span>
-          )}
+          ) : <span />}
           <select
             aria-label={`Filtrar ${income ? 'rendas' : 'despesas'}`}
             value={filter}
             onChange={e => setFilter(e.target.value)}
-            className="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-xs text-slate-700 shadow-inset focus:bg-white"
+            className="bg-transparent border border-slate-200 rounded-lg px-2 py-1 text-xs text-slate-600 hover:bg-slate-50 focus:bg-white"
           >
             <option value="all">Todas ({rows.length})</option>
             <option value="pending">{income ? 'A receber' : 'A pagar'}</option>
@@ -98,10 +95,10 @@ export default function TransactionTable({ kind, rows, total, month, onAdd, onUp
         ))}
       </div>
 
-      <div className="p-2.5 border-t border-slate-200 bg-slate-50">
+      <div className="px-3.5 py-1.5 border-t border-slate-200/70">
         <button
           type="button"
-          className="btn-secondary w-full gap-1.5 text-xs font-semibold text-palmeiras-700"
+          className="inline-flex items-center gap-1.5 py-1.5 text-xs font-semibold text-slate-500 hover:text-palmeiras-700 transition-colors"
           onClick={() => {
             setFilter('all');
             setTypeFilter('all');
@@ -178,7 +175,7 @@ function Row({ row, income, month, onUpdate, onDelete, reviewing }) {
                 Vence hoje
               </span>
             ) : done ? (
-              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-palmeiras-50 text-palmeiras-600 border border-palmeiras-200">
+              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-100 text-slate-600 border border-slate-200">
                 {income ? 'Recebido' : 'Pago'}
               </span>
             ) : null}
@@ -206,7 +203,7 @@ function Row({ row, income, month, onUpdate, onDelete, reviewing }) {
             label={`Valor de ${row.name || 'item'}`}
             value={row.value}
             onChange={value => onUpdate({ value })}
-            className={`py-1.5 px-2 text-xs sm:text-sm ${done ? 'opacity-60' : ''}`}
+            className={`bg-transparent border-transparent shadow-none font-medium text-slate-700 hover:bg-slate-100 py-1.5 px-2 text-xs sm:text-sm ${done ? 'opacity-60' : ''}`}
           />
         </div>
 
@@ -234,10 +231,10 @@ function Row({ row, income, month, onUpdate, onDelete, reviewing }) {
       </div>
 
       {income && row.received && !reviewing && (
-        <div className="mt-2 ml-7 bg-palmeiras-50 border border-palmeiras-200 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+        <div className="mt-2 ml-7 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <p className="text-xs font-semibold text-palmeiras-700">Recebido real (R$)</p>
-            <p className="text-[10px] text-palmeiras-600">Previsto: {formatBRL(row.value)}</p>
+            <p className="text-xs font-semibold text-slate-700">Recebido real (R$)</p>
+            <p className="text-[10px] text-slate-500">Previsto: {formatBRL(row.value)}</p>
           </div>
           <div className="w-28">
             <MoneyInput
