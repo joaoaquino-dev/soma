@@ -29,6 +29,7 @@ export default function QuickAddModal({ cards = [], initial = {}, onAddRow, onAd
   useEffect(() => {
     const element = dialog.current;
     element.showModal();
+    element.querySelector('#qa-value')?.focus();
     const before = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
