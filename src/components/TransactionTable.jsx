@@ -10,6 +10,13 @@ export default function TransactionTable({ kind, rows, total, month, onAdd, onUp
   const [search, setSearch] = useState('');
   const [showFilters, setShowFilters] = useState(false);
   const [showDone, setShowDone] = useState(false);
+  // Ao marcar pago, a linha fica no lugar por um instante para o selo confirmar antes de ir para "Pagas".
+  const [held, setHeld] = useState(() => new Set());
+  const hold = id => {
+    setHeld(prev => new Set(prev).add(id));
+    setTimeout(() => setHeld(prev => { const next = new Set(prev); next.delete(id); return next; }), 800);
+  };
+  const open = r => (held.has(r.id) ? { ...r, paid: false, received: false } : r);
   const term = searchKey(search);
   const filtering = !!term || typeFilter !== 'all';
 
@@ -20,12 +27,12 @@ export default function TransactionTable({ kind, rows, total, month, onAdd, onUp
   });
 
   // Grupos derivados na renderização; nenhum dado é alterado.
-  const isDone = row => (income ? row.received : row.paid);
+  const isDone = row => (income ? open(row).received : open(row).paid);
   const groups = reviewing
     ? [{ key: 'all', title: null, rows: shown }]
     : [
-        !income && { key: 'late', id: 'vencidas', title: 'Vencidas e de hoje', tone: 'late', rows: shown.filter(r => !isDone(r) && dueStatus(r, month)) },
-        { key: 'open', title: income ? 'A receber' : 'A vencer', rows: shown.filter(r => !isDone(r) && !(!income && dueStatus(r, month))) },
+        !income && { key: 'late', id: 'vencidas', title: 'Vencidas e de hoje', tone: 'late', rows: shown.filter(r => !isDone(r) && dueStatus(open(r), month)) },
+        { key: 'open', title: income ? 'A receber' : 'A vencer', rows: shown.filter(r => !isDone(r) && !(!income && dueStatus(open(r), month))) },
         { key: 'done', title: income ? 'Recebidas' : 'Pagas', rows: shown.filter(isDone), collapsible: true },
       ].filter(Boolean).filter(g => g.rows.length);
   const groupSum = list => money(list.reduce((sum, r) => sum + (income && r.received ? r.actual ?? r.value : r.value), 0));
@@ -117,7 +124,10 @@ export default function TransactionTable({ kind, rows, total, month, onAdd, onUp
                     row={row}
                     income={income}
                     month={month}
-                    onUpdate={patch => onUpdate(row.id, patch)}
+                    onUpdate={patch => {
+                      if (patch.paid || patch.received) hold(row.id);
+                      onUpdate(row.id, patch);
+                    }}
                     onDelete={() => onDelete(row.id)}
                     reviewing={reviewing}
                   />
@@ -158,7 +168,7 @@ function Row({ row, income, month, onUpdate, onDelete, reviewing }) {
 
   const meta = [
     status === 'Atrasado' ? `Venceu dia ${date.slice(8)}` : status === 'Vence hoje' ? 'Vence hoje' : date && !done ? `${income ? 'dia' : 'vence dia'} ${date.slice(8)}` : null,
-    income ? (row.recurring ? 'recorrente' : null) : EXPENSE_TYPES[row.type].toLowerCase(),
+    income ? (row.recurring ? 'recorrente' : null) : EXPENSE_TYPES[row.type]?.toLowerCase(),
     !income && row.type === 'installment' && row.installment ? `${row.installment.current}/${row.installment.total}` : null,
   ].filter(Boolean);
 
@@ -211,7 +221,7 @@ function Row({ row, income, month, onUpdate, onDelete, reviewing }) {
           type="button"
           aria-label={`Detalhes de ${row.name || 'item'}`}
           onClick={() => setShowDrawer(true)}
-          className={`relative mt-0.5 -mb-1 min-h-6 max-w-full after:content-[''] after:absolute after:inset-x-0 after:-inset-y-2.5 text-left text-xs rounded hover:underline underline-offset-4 ${
+          className={`relative mt-0.5 -mb-1 min-h-6 min-w-11 max-w-full after:content-[''] after:absolute after:inset-x-0 after:-inset-y-2.5 text-left text-xs rounded hover:underline underline-offset-4 ${
             status === 'Atrasado' ? 'text-rose-700 font-medium' : status === 'Vence hoje' ? 'text-amber-800 font-medium' : 'text-slate-500'
           }`}
         >

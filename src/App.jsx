@@ -177,7 +177,7 @@ function Finance({ user }) {
             </span>
 
             <button
-              className="text-xs text-slate-500 hover:text-brand-600 font-semibold px-2 py-1.5 rounded-lg hover:bg-brand-50 transition-colors"
+              className="min-h-11 text-sm text-slate-600 hover:text-brand-800 font-semibold px-3 rounded-lg hover:bg-slate-100 transition-colors"
               disabled={f.busy || f.saving}
               onClick={async () => {
                 if (!f.saving && (!f.dirty || (await f.save()))) {
@@ -399,7 +399,7 @@ function CloudStatus({ f, onDiscardRefresh }) {
           aria-label="Recarregar dados da nuvem"
           disabled={f.busy || f.saving}
           onClick={onDiscardRefresh}
-          className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-brand-700 hover:bg-slate-100 transition-colors text-sm"
+          className="w-11 h-11 rounded-lg flex items-center justify-center text-slate-500 hover:text-brand-700 hover:bg-slate-100 transition-colors text-sm"
         >
           ↻
         </button>

@@ -52,7 +52,7 @@ export default function History({ userId, month, data }) {
       </summary>
 
       <div className="px-1 py-3 space-y-3">
-        {(loading || stale) && <p className="text-xs text-slate-400">Carregando histórico…</p>}
+        {(loading || stale) && <p className="text-xs text-slate-500">Carregando histórico…</p>}
         {error && (
           <p role="alert" className="text-xs text-rose-700">
             {error} <button className="underline font-semibold" onClick={() => { setLoadedFor(''); load(); }}>Recarregar</button>
@@ -86,7 +86,7 @@ export default function History({ userId, month, data }) {
                 </li>
               ))}
             </ul>
-            <p className="text-[11px] text-slate-400">Saldo = rendas − despesas de cada mês salvo.</p>
+            <p className="text-[11px] text-slate-500">Saldo = rendas − despesas de cada mês salvo.</p>
           </>
         )}
       </div>

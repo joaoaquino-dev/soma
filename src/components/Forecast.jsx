@@ -27,7 +27,7 @@ export default function Forecast({ data, month }) {
         </p>
 
         {!hasParcels ? (
-          <p className="text-xs text-slate-400 py-2">
+          <p className="text-xs text-slate-500 py-2">
             Nenhuma compra parcelada cadastrada. Cadastre parcelas para acompanhar o alívio financeiro mês a mês.
           </p>
         ) : (

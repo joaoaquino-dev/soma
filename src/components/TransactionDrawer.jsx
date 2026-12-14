@@ -232,7 +232,7 @@ export default function TransactionDrawer({ row, income, onClose, onUpdate, onDe
                       onChange={setPurchaseAmount}
                       className="text-sm bg-white"
                     />
-                    <button type="submit" className="btn-primary text-xs py-2 px-3">
+                    <button type="submit" className="btn-primary text-sm min-h-11 px-4">
                       Somar
                     </button>
                   </form>
@@ -262,14 +262,14 @@ export default function TransactionDrawer({ row, income, onClose, onUpdate, onDe
                 onDelete();
               }
             }}
-            className="text-xs text-rose-600 hover:text-rose-800 font-medium py-2 px-3 rounded-lg hover:bg-rose-50"
+            className="min-h-11 text-sm text-rose-700 hover:text-rose-800 font-medium px-3 rounded-lg hover:bg-rose-50"
           >
             Excluir lançamento
           </button>
           <button
             type="button"
             onClick={onClose}
-            className="btn-primary py-2 px-5 text-sm"
+            className="btn-primary min-h-11 px-6 text-sm"
           >
             Concluir
           </button>
@@ -381,7 +381,7 @@ function CardInstallments({ row, onUpdate }) {
           <div className="flex items-center gap-1 shrink-0">
             <button
               type="button"
-              className="text-xs text-brand-600 font-semibold px-2 py-1 hover:underline"
+              className="min-h-11 min-w-11 text-sm text-brand-700 font-semibold px-2 hover:underline"
               onClick={() => {
                 setDraft({ ...p, current: String(p.current), total: String(p.total) });
                 setOriginalValue(p.value);
@@ -395,7 +395,7 @@ function CardInstallments({ row, onUpdate }) {
             <button
               type="button"
               aria-label={`Remover parcela ${p.name}`}
-              className="text-slate-400 hover:text-rose-600 px-2 py-1 text-sm"
+              className="text-slate-500 hover:text-rose-600 min-w-11 min-h-11 text-base"
               onClick={() => {
                 if (window.confirm('Remover este detalhamento? O total da fatura não será alterado.')) {
                   onUpdate({ installments: row.installments.filter(item => item.id !== p.id) });
