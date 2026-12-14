@@ -117,7 +117,7 @@ export default function QuickAddModal({ cards = [], onAddRow, onAddToCard, onClo
       onClick={event => {
         if (event.target === dialog.current) onClose();
       }}
-      className="m-0 mt-auto sm:m-auto w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-t-3xl sm:rounded-2xl bg-white p-5 shadow-2xl backdrop:bg-slate-900/40 backdrop:backdrop-blur-xs"
+      className="m-0 mt-auto sm:m-auto w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-t-3xl sm:rounded-2xl bg-white p-5 shadow-raised backdrop:bg-[#0b110e]/50"
     >
       <div className="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-3 sm:hidden" />
 

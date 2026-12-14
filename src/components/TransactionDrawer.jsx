@@ -87,7 +87,7 @@ export default function TransactionDrawer({ row, income, onClose, onUpdate, onDe
       onClick={event => {
         if (event.target === dialog.current) onClose();
       }}
-      className="m-0 mt-auto sm:m-auto w-full max-w-lg rounded-t-3xl sm:rounded-2xl bg-white p-0 shadow-2xl max-h-[85dvh] overflow-hidden backdrop:bg-slate-900/40 backdrop:backdrop-blur-xs"
+      className="m-0 mt-auto sm:m-auto w-full max-w-lg rounded-t-3xl sm:rounded-2xl bg-white p-0 shadow-raised max-h-[85dvh] overflow-hidden backdrop:bg-[#0b110e]/50"
     >
       <div className="p-4 sm:p-5 overflow-y-auto max-h-[85dvh]">
         <div className="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-3 sm:hidden" />

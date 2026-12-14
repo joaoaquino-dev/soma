@@ -1,5 +1,10 @@
 # 🔄 Handoff entre IAs (Claude ⇄ Gemini/Antigravity ⇄ Codex)
-Entradas mais recentes no topo. Formato: `### AAAA-MM-DD HH:MM — [IA]` → Feito / Arquivos / Próximo passo
+Entradas mais recentes no topo. Formato: `### 2026-12-14 — Claude
+- **Feito:** Redesign visual na branch feat/ui-redesign. Já havia WIP de outra sessão (tokens de sombra/raio, verde Palmeiras), mantido e salvo em .tmp-preview/wip-redesign-2026-12-14.patch. Novo: cartão de saldo vira o único objeto com profundidade (.soma-hero, brilho de topo, sombra em camadas), seletor de mês e "Preparar próximo mês" movidos para dentro dele, topo sem barra, "Novo lançamento" no header (desktop), listas planas só com borda. Direção validada com advisor e agy. Só markup/classes, sem mexer em sync.
+- **Arquivos:** src/App.jsx, src/components/SummaryCards.jsx, src/index.css + WIP anterior
+- **Próximo passo:** João revisar no app real; avaliar campos de valor com sombra interna nas linhas (ainda pesados).
+
+### AAAA-MM-DD HH:MM — [IA]` → Feito / Arquivos / Próximo passo
 
 ### 2026-12-01 15:30 — Claude
 - **Feito:** CLAUDE.md e GEMINI.md passam a ler só as 3 primeiras entradas do HANDOFF.md (economia de tokens). Nenhum código alterado.

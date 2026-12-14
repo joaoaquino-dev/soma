@@ -21,20 +21,20 @@ export default function TransactionTable({ kind, rows, total, month, onAdd, onUp
   });
 
   return (
-    <section className="bg-white border border-slate-200/90 rounded-2xl overflow-hidden shadow-xs self-start">
-      <div className="px-3.5 py-2.5 border-b border-slate-100 bg-palmeiras-50/70 flex flex-wrap gap-2 items-center justify-between">
-        <h2 className="font-bold text-palmeiras-800 flex items-center gap-2 text-sm">
-          <span className={`w-2 h-2 rounded-full ${income ? 'bg-palmeiras-600' : 'bg-rose-500'}`} />
+    <section className="soma-rise surface overflow-hidden self-start">
+      <div className="px-3.5 py-2.5 border-b border-slate-200 bg-slate-50 flex flex-wrap gap-2 items-center justify-between">
+        <h2 className="font-bold text-slate-900 flex items-center gap-2 text-sm">
+          <span className={`w-1 h-4 rounded-sm ${income ? 'bg-palmeiras-600' : 'bg-rose-600'}`} />
           {income ? 'Rendas' : 'Contas e Cartões'}
           <span className="text-xs font-normal text-slate-400">({rows.length})</span>
         </h2>
-        <span className="text-sm font-bold tabular-nums text-palmeiras-800 bg-white px-2.5 py-0.5 rounded-lg border border-palmeiras-200/80">
+        <span className="num text-sm font-medium text-slate-900">
           {formatBRL(total)}
         </span>
       </div>
 
       {!income && rows.length > 0 && (fixedTotal > 0 || cardTotal > 0) && (
-        <div className="px-3.5 py-1.5 border-b border-slate-100 bg-slate-50/60 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-500 tabular-nums">
+        <div className="px-3.5 py-1.5 border-b border-slate-200 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-500 tabular-nums">
           {fixedTotal > 0 && (
             <span>Fixas: <strong className="text-slate-700">{formatBRL(fixedTotal)}</strong></span>
           )}
@@ -48,13 +48,13 @@ export default function TransactionTable({ kind, rows, total, month, onAdd, onUp
       )}
 
       {!reviewing && rows.length > 0 && (
-        <div className="px-3.5 py-2 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+        <div className="px-3.5 py-2 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
           {!income ? (
             <select
               aria-label="Filtrar por tipo de despesa"
               value={typeFilter}
               onChange={e => setTypeFilter(e.target.value)}
-              className="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs text-slate-700 focus:bg-white"
+              className="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-xs text-slate-700 shadow-inset focus:bg-white"
             >
               <option value="all">Todos os tipos</option>
               {Object.entries(EXPENSE_TYPES).map(([val, label]) => (
@@ -68,7 +68,7 @@ export default function TransactionTable({ kind, rows, total, month, onAdd, onUp
             aria-label={`Filtrar ${income ? 'rendas' : 'despesas'}`}
             value={filter}
             onChange={e => setFilter(e.target.value)}
-            className="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs text-slate-700 focus:bg-white"
+            className="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-xs text-slate-700 shadow-inset focus:bg-white"
           >
             <option value="all">Todas ({rows.length})</option>
             <option value="pending">{income ? 'A receber' : 'A pagar'}</option>
@@ -84,7 +84,7 @@ export default function TransactionTable({ kind, rows, total, month, onAdd, onUp
         </div>
       )}
 
-      <div className="divide-y divide-slate-100">
+      <div className="divide-y divide-slate-200/70">
         {shown.map(row => (
           <Row
             key={row.id}
@@ -98,10 +98,10 @@ export default function TransactionTable({ kind, rows, total, month, onAdd, onUp
         ))}
       </div>
 
-      <div className="p-2.5 border-t border-slate-100 bg-palmeiras-50/40">
+      <div className="p-2.5 border-t border-slate-200 bg-slate-50">
         <button
           type="button"
-          className="btn-secondary w-full flex items-center justify-center gap-1.5 text-xs font-semibold text-palmeiras-600 hover:border-palmeiras-600/40 transition-colors"
+          className="btn-secondary w-full gap-1.5 text-xs font-semibold text-palmeiras-700"
           onClick={() => {
             setFilter('all');
             setTypeFilter('all');
@@ -124,7 +124,7 @@ function Row({ row, income, month, onUpdate, onDelete, reviewing }) {
   return (
     <article
       className={`px-3 py-2.5 sm:px-3.5 transition-colors ${
-        done ? 'bg-slate-50/70' : 'hover:bg-palmeiras-50/25'
+        done ? 'bg-slate-50' : 'hover:bg-slate-50/70'
       }`}
     >
       <div className="flex items-center gap-2">
@@ -144,8 +144,8 @@ function Row({ row, income, month, onUpdate, onDelete, reviewing }) {
             }}
             className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 border transition-all active:scale-90 ${
               done
-                ? 'bg-palmeiras-600 border-palmeiras-600 text-white'
-                : 'border-slate-300 bg-white hover:border-palmeiras-600'
+                ? 'bg-palmeiras-600 border-palmeiras-700 text-white shadow-[inset_0_1px_0_rgba(255,255,255,.25)]'
+                : 'border-slate-300 bg-slate-50 shadow-inset hover:border-palmeiras-600'
             }`}
           >
             {done && (
@@ -165,20 +165,20 @@ function Row({ row, income, month, onUpdate, onDelete, reviewing }) {
             onChange={e => onUpdate({ name: e.target.value })}
             className={`w-full min-w-0 bg-transparent py-0.5 text-sm font-medium rounded outline-none ${
               done ? 'line-through text-slate-400 decoration-slate-300' : 'text-slate-800'
-            } focus:bg-palmeiras-50 px-1`}
+            } focus:bg-slate-100 px-1`}
           />
 
           <div className="flex flex-wrap items-center gap-1 mt-0.5 px-1">
             {status === 'Atrasado' ? (
-              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
                 Vencida
               </span>
             ) : status === 'Vence hoje' ? (
-              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
                 Vence hoje
               </span>
             ) : done ? (
-              <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-palmeiras-50 text-palmeiras-600 border border-palmeiras-200">
+              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-palmeiras-50 text-palmeiras-600 border border-palmeiras-200">
                 {income ? 'Recebido' : 'Pago'}
               </span>
             ) : null}
@@ -201,7 +201,7 @@ function Row({ row, income, month, onUpdate, onDelete, reviewing }) {
           </div>
         </div>
 
-        <div className="w-24 sm:w-28 shrink-0">
+        <div className="w-24 sm:w-28 shrink-0 num">
           <MoneyInput
             label={`Valor de ${row.name || 'item'}`}
             value={row.value}
@@ -214,7 +214,7 @@ function Row({ row, income, month, onUpdate, onDelete, reviewing }) {
           type="button"
           aria-label={`Detalhes de ${row.name || 'item'}`}
           onClick={() => setShowDrawer(true)}
-          className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-palmeiras-600 hover:bg-palmeiras-50 transition-colors shrink-0 text-base font-bold"
+          className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-palmeiras-700 hover:bg-slate-100 transition-colors shrink-0 text-base font-bold"
         >
           ⋯
         </button>
@@ -227,7 +227,7 @@ function Row({ row, income, month, onUpdate, onDelete, reviewing }) {
               onDelete();
             }
           }}
-          className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-300 hover:text-rose-600 hover:bg-rose-50 transition-colors shrink-0 text-base leading-none"
+          className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-300 hover:text-rose-600 hover:bg-rose-50 transition-colors shrink-0 text-base leading-none"
         >
           ×
         </button>

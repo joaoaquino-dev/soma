@@ -54,17 +54,14 @@ export default function Auth({ recovery = false, onRecovered, onRecoveryRequeste
   }
 
   return (
-    <main className="min-h-screen bg-[#f4f7f5] flex items-center justify-center px-4 py-12 sm:py-20">
-      <div className="w-full max-w-md bg-white rounded-3xl shadow-xl shadow-[#003e22]/5 border border-[#bde1cc]/80 p-7 sm:p-8 space-y-6 relative overflow-hidden">
-        {/* Detalhe Alviverde no topo */}
-        <div className="h-1.5 w-full bg-[#006437] absolute top-0 inset-x-0" />
-
-        <div className="pt-2">
+    <main className="min-h-screen flex items-center justify-center px-4 py-12 sm:py-20" style={{ background: 'radial-gradient(120% 90% at 50% 0%, #00663a 0%, #003a20 55%, #00180d 100%)' }}>
+      <div className="soma-rise w-full max-w-md bg-slate-50 rounded-2xl shadow-[0_2px_2px_rgba(0,0,0,.25),0_30px_60px_-20px_rgba(0,0,0,.65),inset_0_1px_0_rgba(255,255,255,1)] p-7 sm:p-8 space-y-6">
+        <div>
           <Brand />
         </div>
 
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#003e22] tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
             Um mês de cada vez.
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed">
@@ -75,7 +72,7 @@ export default function Auth({ recovery = false, onRecovered, onRecoveryRequeste
         <form onSubmit={submit} className="space-y-4">
           {!['verify', 'password'].includes(mode) && (
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#00502c] mb-1">
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                 E-mail
               </label>
               <input
@@ -92,7 +89,7 @@ export default function Auth({ recovery = false, onRecovered, onRecoveryRequeste
 
           {['login', 'signup', 'password'].includes(mode) && (
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#00502c] mb-1">
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                 {mode === 'password' ? 'Nova senha' : 'Senha'}
               </label>
               <input
@@ -110,7 +107,7 @@ export default function Auth({ recovery = false, onRecovered, onRecoveryRequeste
 
           {mode === 'verify' && (
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#00502c] mb-1">
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                 Link recebido no e-mail
               </label>
               <input
@@ -126,7 +123,7 @@ export default function Auth({ recovery = false, onRecovered, onRecoveryRequeste
 
           <button
             disabled={busy}
-            className="btn-primary w-full py-3 rounded-xl font-bold text-sm tracking-wide shadow-sm hover:shadow-md transition-all active:scale-98 disabled:opacity-60"
+            className="btn-primary w-full py-3 text-sm"
           >
             {busy
               ? 'Aguarde…'
@@ -141,16 +138,16 @@ export default function Auth({ recovery = false, onRecovered, onRecoveryRequeste
         </form>
 
         {message && (
-          <p role="status" className="text-xs font-medium bg-[#f0f7f3] border border-[#bde1cc] text-[#00502c] p-3.5 rounded-xl break-words leading-relaxed">
+          <p role="status" className="text-xs font-medium bg-white border border-slate-200 border-l-2 border-l-palmeiras-600 text-slate-800 p-3.5 rounded-xl break-words leading-relaxed">
             {message}
           </p>
         )}
 
         {!recovery && (
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200 text-xs">
             <button
               type="button"
-              className="font-bold text-[#006437] hover:underline"
+              className="font-bold text-palmeiras-700 hover:underline"
               onClick={() => setMode(mode === 'signup' ? 'login' : 'signup')}
             >
               {mode === 'signup' ? 'Já tenho uma conta' : 'Criar nova conta'}
@@ -158,7 +155,7 @@ export default function Auth({ recovery = false, onRecovered, onRecoveryRequeste
             <div className="flex gap-2">
               <button
                 type="button"
-                className="text-slate-500 hover:text-[#006437] transition-colors"
+                className="text-slate-500 hover:text-palmeiras-700 transition-colors"
                 onClick={() => setMode('reset')}
               >
                 Esqueci a senha
@@ -166,7 +163,7 @@ export default function Auth({ recovery = false, onRecovered, onRecoveryRequeste
               <span className="text-slate-300">·</span>
               <button
                 type="button"
-                className="text-slate-500 hover:text-[#006437] transition-colors"
+                className="text-slate-500 hover:text-palmeiras-700 transition-colors"
                 onClick={() => setMode('verify')}
               >
                 Validar link

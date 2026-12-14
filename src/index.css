@@ -4,9 +4,11 @@
 
 @layer base {
   body {
-    background-color: #f4f7f5;
-    color: #002a17;
-    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: #ecefe9;
+    background-image: linear-gradient(180deg, #f6f8f5 0, #ecefe9 320px);
+    background-repeat: no-repeat;
+    color: #111a15;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -14,7 +16,7 @@
     font: inherit;
   }
   input, select, textarea {
-    color: #002a17;
+    color: #111a15;
   }
   ::selection {
     background-color: #bde1cc;
@@ -24,31 +26,82 @@
 
 @layer utilities {
   .font-mono {
-    font-family: 'DM Mono', monospace;
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  }
+  .num {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
   }
 }
 
 @layer components {
+  /* campo rebaixado: parece entalhado na superfície */
   .field {
-    @apply block w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-palmeiras-900 transition-all;
-    min-height: 38px;
+    @apply block w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 shadow-inset;
+    min-height: 40px;
+    transition: border-color .18s cubic-bezier(.22,1,.36,1), box-shadow .18s cubic-bezier(.22,1,.36,1), background-color .18s;
   }
   .field:focus {
-    @apply outline-none border-palmeiras-600 ring-2 ring-palmeiras-600/20 bg-white;
+    @apply outline-none border-palmeiras-600 bg-white;
+    box-shadow: inset 0 1px 2px rgba(11,17,14,.06), 0 0 0 3px rgba(0,100,55,.16);
   }
   .field::placeholder {
     @apply text-slate-400;
   }
 
+  /* botões com luz de topo; ao tocar, afundam 1px e a sombra encolhe */
   .btn-primary {
-    @apply inline-flex items-center justify-center rounded-xl bg-palmeiras-600 px-4 py-2 text-sm font-bold text-white transition-all shadow-xs hover:bg-palmeiras-700 active:scale-98 disabled:opacity-50 disabled:cursor-not-allowed;
-    min-height: 38px;
+    @apply inline-flex items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold text-white disabled:opacity-50 disabled:cursor-not-allowed;
+    min-height: 40px;
+    background: linear-gradient(180deg, #0a7a46 0%, #006437 100%);
+    box-shadow: 0 1px 1px rgba(0,30,16,.35), 0 4px 10px -3px rgba(0,80,44,.45), inset 0 1px 0 rgba(255,255,255,.22);
+    transition: transform .15s cubic-bezier(.22,1,.36,1), box-shadow .15s cubic-bezier(.22,1,.36,1), filter .15s;
+  }
+  .btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
+  .btn-primary:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow: 0 0 0 rgba(0,0,0,0), inset 0 1px 2px rgba(0,30,16,.4);
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 transition-all hover:bg-palmeiras-50 hover:text-palmeiras-600 hover:border-palmeiras-200 active:scale-98 disabled:opacity-50 disabled:cursor-not-allowed;
-    min-height: 38px;
+    @apply inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 hover:text-palmeiras-700 hover:border-slate-300 disabled:opacity-50 disabled:cursor-not-allowed;
+    min-height: 40px;
+    box-shadow: 0 1px 1px rgba(11,17,14,.06), inset 0 1px 0 rgba(255,255,255,1);
+    transition: transform .15s cubic-bezier(.22,1,.36,1), box-shadow .15s cubic-bezier(.22,1,.36,1), border-color .15s, color .15s;
   }
+  .btn-secondary:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow: inset 0 1px 2px rgba(11,17,14,.1);
+  }
+
+  /* cartão padrão: um plano acima do fundo */
+  .surface {
+    @apply rounded-2xl border border-slate-200/80 bg-white;
+  }
+
+  /* objeto focal: o único elemento com profundidade real. Luz de cima
+     à esquerda, borda de topo clara, sombra de contato + sombra longa */
+  .soma-hero {
+    border-radius: 20px;
+    background:
+      radial-gradient(120% 90% at 0% 0%, rgba(255,255,255,.14) 0%, rgba(255,255,255,0) 55%),
+      linear-gradient(165deg, #00703e 0%, #00502c 55%, #003a20 100%);
+    box-shadow:
+      0 1px 1px rgba(0,30,16,.35),
+      0 10px 18px -8px rgba(0,50,28,.45),
+      0 32px 48px -20px rgba(0,50,28,.5),
+      inset 0 1px 0 rgba(255,255,255,.22),
+      inset 0 0 0 1px rgba(255,255,255,.05);
+  }
+}
+
+@keyframes soma-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.soma-rise {
+  animation: soma-rise .28s cubic-bezier(.22,1,.36,1) both;
 }
 
 /* Acessibilidade & Estados de foco */
@@ -91,9 +144,9 @@ dialog {
 }
 .soma-wordmark {
   display: block;
-  font-size: 26px;
-  font-weight: 800;
-  letter-spacing: -1.2px;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
   line-height: 1;
 }
 .soma-tagline {

@@ -42,16 +42,16 @@ export default function MonthReview({ source, sourceMonth, targetMonth, onClose,
         event.preventDefault();
         if (!submitting) onClose();
       }}
-      className="rounded-3xl p-0 w-[calc(100%-1.5rem)] max-w-5xl max-h-[92dvh] bg-[#f4f7f5] border border-slate-200/90 shadow-2xl backdrop:bg-slate-900/50 backdrop:backdrop-blur-xs overflow-hidden"
+      className="rounded-2xl p-0 w-[calc(100%-1.5rem)] max-w-5xl max-h-[92dvh] bg-slate-50 border border-slate-200/90 shadow-raised backdrop:bg-[#0b110e]/55 overflow-hidden"
     >
       <div className="p-4 sm:p-6 space-y-5 overflow-y-auto max-h-[92dvh]">
         {/* Cabeçalho */}
         <div className="flex justify-between gap-3 items-start border-b border-slate-200/80 pb-4">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-[#006437]">
+            <p className="text-xs font-semibold text-palmeiras-700">
               Revisar antes de criar
             </p>
-            <h2 id="review-title" className="text-xl sm:text-2xl font-extrabold text-[#003e22] mt-0.5">
+            <h2 id="review-title" className="text-xl sm:text-2xl font-bold text-slate-900 mt-0.5">
               Preparar {monthLabel(targetMonth)}
             </h2>
             <p className="text-xs text-slate-500 mt-1">
@@ -70,7 +70,7 @@ export default function MonthReview({ source, sourceMonth, targetMonth, onClose,
         </div>
 
         {/* Card informativo */}
-        <div className="bg-[#f0f7f3] border border-[#bde1cc] rounded-2xl p-4 text-xs sm:text-sm text-[#00502c] space-y-1.5 leading-relaxed">
+        <div className="bg-white border border-slate-200 border-l-2 border-l-palmeiras-600 rounded-2xl p-4 text-xs sm:text-sm text-slate-700 shadow-2xs space-y-1.5 leading-relaxed">
           <p>
             Contas fixas e variáveis repetem o valor como previsão. Rendas usam o último valor recebido real.
           </p>
@@ -89,9 +89,9 @@ export default function MonthReview({ source, sourceMonth, targetMonth, onClose,
         {/* Resumo do Próximo Mês */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
           {[
-            ['Rendas previstas', summary.totalIncome, 'text-[#006437]'],
+            ['Rendas previstas', summary.totalIncome, 'text-palmeiras-700'],
             ['Despesas previstas', summary.totalExpense, 'text-rose-700'],
-            ['Saldo previsto', summary.balance, summary.balance < 0 ? 'text-rose-600' : 'text-[#006437]'],
+            ['Saldo previsto', summary.balance, summary.balance < 0 ? 'text-rose-600' : 'text-palmeiras-700'],
           ].map(([label, value, colorClass]) => (
             <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-2xs" key={label}>
               <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{label}</p>
@@ -133,7 +133,7 @@ export default function MonthReview({ source, sourceMonth, targetMonth, onClose,
           </p>
         )}
 
-        <div className="sticky bottom-0 bg-[#f4f7f5] border-t border-slate-200/80 pt-3 pb-1 flex flex-wrap gap-2.5 justify-end">
+        <div className="sticky bottom-0 bg-slate-50 border-t border-slate-200/80 pt-3 pb-1 flex flex-wrap gap-2.5 justify-end">
           <button
             type="button"
             disabled={submitting}

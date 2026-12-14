@@ -4,20 +4,41 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['DM Sans', 'sans-serif'],
-        mono: ['DM Mono', 'monospace'],
+        sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+        mono: ['IBM Plex Mono', 'ui-monospace', 'monospace'],
+      },
+      borderRadius: {
+        // cantos mais contidos: 12px nos cartões, 8px nos itens internos
+        xl: '0.5rem',
+        '2xl': '0.75rem',
+        '3xl': '1rem',
       },
       boxShadow: {
-        '2xs': '0 1px 2px 0 rgba(0, 42, 23, 0.04)',
-        xs: '0 1px 3px 0 rgba(0, 42, 23, 0.06)',
-      },
-      backdropBlur: {
-        xs: '2px',
+        // luz vinda de cima + sombra de contato curta + sombra de queda longa
+        '2xs': '0 1px 1px rgba(11,17,14,.05), inset 0 1px 0 rgba(255,255,255,.9)',
+        xs: '0 1px 1px rgba(11,17,14,.06), 0 6px 16px -4px rgba(11,17,14,.08), inset 0 1px 0 rgba(255,255,255,.9)',
+        raised: '0 1px 1px rgba(11,17,14,.08), 0 14px 28px -8px rgba(11,17,14,.18), inset 0 1px 0 rgba(255,255,255,1)',
+        inset: 'inset 0 1px 2px rgba(11,17,14,.08)',
+        hero: '0 1px 1px rgba(0,30,16,.3), 0 18px 36px -12px rgba(0,50,28,.55), inset 0 1px 0 rgba(255,255,255,.16)',
       },
       scale: {
         '98': '0.98',
       },
       colors: {
+        // neutros com um fio de verde, no lugar do cinza-azulado padrão
+        slate: {
+          50: '#f6f8f6',
+          100: '#eceeea',
+          200: '#d6ddd8',
+          300: '#bcc6bf',
+          400: '#8c9a91',
+          500: '#66756b',
+          600: '#4e5d54',
+          700: '#37443c',
+          800: '#1f2a24',
+          900: '#111a15',
+        },
+        canvas: '#ecefe9',
         palmeiras: {
           50: '#f0f7f3',
           100: '#dcf0e4',

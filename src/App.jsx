@@ -146,13 +146,70 @@ function Finance({ user }) {
     );
   }
 
+  const renderMonthNav = dark => {
+    const arrow = dark
+      ? 'text-white/80 hover:bg-white/10'
+      : 'text-slate-600 hover:bg-white';
+    return (
+      <div className="flex items-center gap-0.5">
+        <button
+          className={`w-9 h-9 rounded-lg flex items-center justify-center disabled:opacity-40 transition-colors font-bold ${arrow}`}
+          aria-label="Mês anterior"
+          disabled={f.busy || f.saving}
+          onClick={() => navigateMonth(shiftMonth(month, -1))}
+        >
+          ‹
+        </button>
+        <input
+          aria-label="Mês de pagamento"
+          type="month"
+          required
+          value={month}
+          disabled={f.busy || f.saving}
+          onChange={e => navigateMonth(e.target.value)}
+          className={`border-0 bg-transparent text-xs sm:text-sm font-bold py-1 px-1.5 focus:ring-0 cursor-pointer ${dark ? 'text-white [color-scheme:dark]' : 'text-palmeiras-800'}`}
+        />
+        <button
+          className={`w-9 h-9 rounded-lg flex items-center justify-center disabled:opacity-40 transition-colors font-bold ${arrow}`}
+          aria-label="Próximo mês"
+          disabled={f.busy || f.saving}
+          onClick={() => navigateMonth(shiftMonth(month, 1))}
+        >
+          ›
+        </button>
+        {month !== monthKey() && (
+          <button
+            className={`text-xs font-bold px-2 py-1 rounded-lg transition-colors ${dark ? 'text-gold-100 hover:bg-white/10' : 'text-palmeiras-600 hover:bg-palmeiras-50'}`}
+            disabled={f.busy || f.saving}
+            onClick={() => navigateMonth(monthKey())}
+          >
+            Hoje
+          </button>
+        )}
+      </div>
+    );
+  };
+
+  const prepareButton = (
+    <button
+      type="button"
+      className="text-xs font-semibold text-white/90 hover:text-white underline-offset-4 hover:underline disabled:opacity-40 disabled:no-underline"
+      disabled={f.busy || f.saving || f.dirty || isEmpty}
+      title={f.dirty ? 'Aguarde o salvamento automático para preparar o próximo mês' : 'Avançar parcelas e repetir contas fixas'}
+      onClick={() => setReview(true)}
+    >
+      Preparar próximo mês →
+    </button>
+  );
+
   return (
-    <div className="soma-app min-h-screen bg-[#f4f7f5] pb-20 sm:pb-10 text-palmeiras-900">
-      <header className="bg-white/95 border-b border-slate-200/90 border-t-4 border-t-palmeiras-600 sticky top-0 z-30 shadow-2xs backdrop-blur-md">
-        <div className="max-w-5xl mx-auto px-3.5 py-2.5 flex justify-between gap-2 items-center">
+    <div className="soma-app min-h-screen pb-24 sm:pb-12 text-slate-900">
+      <header className="bg-canvas/90 sticky top-0 z-30">
+        <div className="max-w-5xl mx-auto px-3.5 py-2 flex justify-between gap-2 items-center">
           <Brand />
 
           <div className="flex gap-1.5 sm:gap-3 items-center">
+            {f.loaded && (<button type="button" className="hidden sm:inline-flex btn-secondary text-xs px-3" disabled={f.busy} onClick={() => setShowQuickAdd(true)}>+ Novo lançamento</button>)}
             <CloudStatus f={f} onDiscardRefresh={() => { if (discard()) f.load(false, { discardDraft: true }); }} />
 
             <span className="text-xs text-slate-400 truncate hidden sm:block max-w-44 font-mono">
@@ -175,67 +232,8 @@ function Finance({ user }) {
         </div>
       </header>
 
-      <main className="max-w-5xl mx-auto px-3.5 py-3.5 space-y-3.5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-1 bg-white p-1 rounded-xl border border-slate-200 shadow-2xs">
-            <button
-              className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-palmeiras-50 text-slate-600 disabled:opacity-40 transition-colors font-bold"
-              aria-label="Mês anterior"
-              disabled={f.busy || f.saving}
-              onClick={() => navigateMonth(shiftMonth(month, -1))}
-            >
-              ‹
-            </button>
-            <input
-              aria-label="Mês de pagamento"
-              type="month"
-              required
-              value={month}
-              disabled={f.busy || f.saving}
-              onChange={e => navigateMonth(e.target.value)}
-              className="border-0 bg-transparent text-xs sm:text-sm font-bold text-palmeiras-800 py-1 px-1.5 focus:ring-0 cursor-pointer"
-            />
-            <button
-              className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-palmeiras-50 text-slate-600 disabled:opacity-40 transition-colors font-bold"
-              aria-label="Próximo mês"
-              disabled={f.busy || f.saving}
-              onClick={() => navigateMonth(shiftMonth(month, 1))}
-            >
-              ›
-            </button>
-            {month !== monthKey() && (
-              <button
-                className="text-xs font-bold text-palmeiras-600 hover:bg-palmeiras-50 px-2 py-1 rounded-lg transition-colors"
-                disabled={f.busy || f.saving}
-                onClick={() => navigateMonth(monthKey())}
-              >
-                Hoje
-              </button>
-            )}
-          </div>
-
-          {f.loaded && (
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                className="hidden sm:inline-flex btn-secondary text-xs py-2 px-3 rounded-xl font-bold text-palmeiras-700 border-palmeiras-200 hover:bg-palmeiras-50"
-                disabled={f.busy}
-                onClick={() => setShowQuickAdd(true)}
-              >
-                + Novo lançamento
-              </button>
-              <button
-                type="button"
-                className="btn-primary text-xs py-2 px-3.5 rounded-xl font-bold"
-                disabled={f.busy || f.saving || f.dirty || isEmpty}
-                title={f.dirty ? 'Aguarde o salvamento automático para preparar o próximo mês' : 'Avançar parcelas e repetir contas fixas'}
-                onClick={() => setReview(true)}
-              >
-                Preparar próximo mês
-              </button>
-            </div>
-          )}
-        </div>
+      <main className="max-w-5xl mx-auto px-3.5 py-4 space-y-4">
+        {!f.loaded && <div className="bg-slate-100 border border-slate-200 rounded-xl p-1 w-fit">{renderMonthNav(false)}</div>}
 
         {f.error && (
           <div role="alert" className="bg-rose-50 border border-rose-200 text-rose-800 rounded-xl p-3 text-xs sm:text-sm flex items-center justify-between gap-2">
@@ -253,14 +251,14 @@ function Finance({ user }) {
         )}
 
         {notice && (
-          <p role="status" className="bg-palmeiras-50 text-palmeiras-700 border border-palmeiras-200 p-2.5 rounded-xl text-xs sm:text-sm flex justify-between items-center">
+          <p role="status" className="bg-white text-palmeiras-800 border border-slate-200 border-l-2 border-l-palmeiras-600 p-2.5 rounded-xl text-xs sm:text-sm flex justify-between items-center shadow-2xs">
             {notice}
             <button aria-label="Fechar aviso" className="px-2 font-bold text-slate-400 hover:text-slate-700" onClick={() => setNotice('')}>×</button>
           </p>
         )}
 
         {legacy && f.loaded && (
-          <div className="bg-palmeiras-50 border border-palmeiras-200 rounded-2xl p-3.5 text-xs sm:text-sm space-y-2">
+          <div className="surface p-3.5 text-xs sm:text-sm space-y-2">
             <p><strong>Encontramos dados antigos neste navegador.</strong> Deseja importá-los para este mês?</p>
             <div className="flex gap-2 flex-wrap">
               <button
@@ -292,16 +290,15 @@ function Finance({ user }) {
 
         {f.loaded && (
           <>
-            <SummaryCards {...f} month={month} />
+            <SummaryCards {...f} month={month} top={renderMonthNav(true)} action={prepareButton} />
 
             {f.expense.some(row => dueStatus(row, month)) && (
-              <div className="bg-rose-50/80 border border-rose-200/80 px-3 py-2 rounded-xl flex items-center gap-2 text-xs text-rose-900 font-medium">
-                <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0" />
+              <div className="bg-white border border-slate-200 border-l-2 border-l-rose-600 px-3 py-2 rounded-xl flex items-center gap-2 text-xs text-slate-800 font-medium shadow-2xs">
                 <span>Há contas vencidas ou vencendo hoje.</span>
               </div>
             )}
 
-            <fieldset disabled={f.busy} className="grid grid-cols-1 gap-3.5">
+            <fieldset disabled={f.busy} className="grid grid-cols-1 gap-4">
               {['income', 'expense'].map(kind => (
                 <TransactionTable
                   key={`${month}-${kind}`}
@@ -326,7 +323,7 @@ function Finance({ user }) {
 
             {!isEmpty && <MonthInsightsCard key={month} month={month} data={f.data} compact />}
 
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200/80">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200">
               <div className="flex flex-wrap gap-2">
                 <button type="button" className="btn-secondary text-xs py-1.5" onClick={exportData}>
                   Exportar backup (.json)
@@ -348,7 +345,7 @@ function Finance({ user }) {
         type="button"
         aria-label="Adicionar lançamento rápido"
         onClick={() => setShowQuickAdd(true)}
-        className="fixed bottom-5 right-4 sm:hidden z-40 w-14 h-14 bg-palmeiras-600 text-white rounded-full shadow-lg shadow-emerald-950/25 flex items-center justify-center text-3xl font-light hover:bg-palmeiras-700 active:scale-90 transition-transform"
+        className="btn-primary fixed bottom-5 right-4 sm:hidden z-40 w-14 h-14 !rounded-2xl !p-0 !text-3xl font-light"
       >
         +
       </button>
@@ -385,48 +382,32 @@ function Finance({ user }) {
 }
 
 function CloudStatus({ f, onDiscardRefresh }) {
-  if (f.saving) {
-    return (
-      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200">
-        <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-        <span className="hidden sm:inline">Salvando…</span>
-      </span>
-    );
-  }
-  if (f.dirty) {
-    return (
-      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200">
-        <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-        <span className="hidden sm:inline">Pendente</span>
-      </span>
-    );
-  }
-  if (f.error) {
-    return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200">
-        <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
-        <span className="hidden sm:inline">Erro</span>
-      </span>
-    );
-  }
+  const state = f.saving
+    ? { label: 'Salvando…', dot: 'bg-amber-500', text: 'text-amber-800' }
+    : f.dirty
+      ? { label: 'Pendente', dot: 'bg-amber-500', text: 'text-amber-800' }
+      : f.error
+        ? { label: 'Erro', dot: 'bg-rose-600', text: 'text-rose-700' }
+        : { label: 'Sincronizado', dot: 'bg-palmeiras-600', text: 'text-slate-500' };
+  const synced = !f.saving && !f.dirty && !f.error;
   return (
     <div className="flex items-center gap-1">
-      <span
-        title="Dados sincronizados na nuvem"
-        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold text-palmeiras-600 bg-palmeiras-50 border border-palmeiras-200"
-      >
-        <span className="w-1.5 h-1.5 rounded-full bg-palmeiras-600" />
-        <span className="hidden sm:inline">Sincronizado</span>
+      <span title={synced ? 'Dados sincronizados na nuvem' : state.label} className={`inline-flex items-center gap-1.5 px-1.5 text-xs font-medium ${state.text}`}>
+        <span className={`w-1.5 h-1.5 rounded-full ${state.dot}`} />
+        <span className="hidden sm:inline">{state.label}</span>
       </span>
-      <button
-        type="button"
-        title="Recarregar dados da nuvem"
-        disabled={f.busy || f.saving}
-        onClick={onDiscardRefresh}
-        className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-palmeiras-600 hover:bg-palmeiras-50 transition-colors text-xs font-bold"
-      >
-        ↻
-      </button>
+      {synced && (
+        <button
+          type="button"
+          title="Recarregar dados da nuvem"
+          aria-label="Recarregar dados da nuvem"
+          disabled={f.busy || f.saving}
+          onClick={onDiscardRefresh}
+          className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-palmeiras-700 hover:bg-slate-100 transition-colors text-sm"
+        >
+          ↻
+        </button>
+      )}
     </div>
   );
 }
