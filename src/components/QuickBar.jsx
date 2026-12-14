@@ -11,7 +11,7 @@ export default function QuickBar({ disabled, onAddRow, onOpenSheet, onDone }) {
     e.preventDefault();
     const entry = parseQuickEntry(text);
     if (!entry.name && !entry.value) return onOpenSheet({});
-    if (!entry.name || !entry.value) return onOpenSheet({ name: entry.name, kind: entry.kind });
+    if (!entry.name || !entry.value) return onOpenSheet({ name: entry.name, value: entry.value, kind: entry.kind });
     onAddRow(entry.kind, { name: entry.name, value: entry.value, dueDay: null, ...(entry.kind === 'expense' ? { type: 'variable' } : {}) });
     onDone?.(`${entry.kind === 'income' ? 'Renda' : 'Despesa'} lançada: ${entry.name}.`);
     setText('');
@@ -20,7 +20,6 @@ export default function QuickBar({ disabled, onAddRow, onOpenSheet, onDone }) {
   return (
     <form
       onSubmit={submit}
-      role="search"
       aria-label="Lançar rápido"
       className="fixed inset-x-0 bottom-0 z-40 sm:static sm:z-auto bg-canvas/95 sm:bg-transparent border-t border-slate-200 sm:border-0 px-3.5 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:p-0"
     >

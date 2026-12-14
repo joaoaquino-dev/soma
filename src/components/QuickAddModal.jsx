@@ -11,7 +11,7 @@ export default function QuickAddModal({ cards = [], initial = {}, onAddRow, onAd
   const [targetCardId, setTargetCardId] = useState('');
   const [cardParcelled, setCardParcelled] = useState(false);
   const [name, setName] = useState(initial.name || '');
-  const [value, setValue] = useState(0);
+  const [value, setValue] = useState(initial.value || 0);
   const [dueDay, setDueDay] = useState('');
   const [parcelCurrent, setParcelCurrent] = useState('1');
   const [parcelTotal, setParcelTotal] = useState('2');

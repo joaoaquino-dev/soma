@@ -203,7 +203,7 @@ function Row({ row, income, month, onUpdate, onDelete, reviewing }) {
           value={row.name}
           placeholder={income ? 'Ex.: Salário' : 'Ex.: Conta de luz ou Cartão'}
           onChange={e => onUpdate({ name: e.target.value })}
-          className={`block w-full min-w-0 bg-transparent h-6 text-[15px] font-medium rounded outline-none focus:bg-slate-100 px-1 -mx-1 ${
+          className={`relative z-10 block w-full min-w-0 bg-transparent h-6 text-[15px] font-medium rounded outline-none focus:bg-slate-100 px-1 -mx-1 ${
             done ? 'text-slate-500' : 'text-slate-900'
           }`}
         />
@@ -211,12 +211,12 @@ function Row({ row, income, month, onUpdate, onDelete, reviewing }) {
           type="button"
           aria-label={`Detalhes de ${row.name || 'item'}`}
           onClick={() => setShowDrawer(true)}
-          className={`mt-0.5 -mb-1 min-h-6 max-w-full truncate text-left text-xs rounded hover:underline underline-offset-4 ${
+          className={`relative mt-0.5 -mb-1 min-h-6 max-w-full after:content-[''] after:absolute after:inset-x-0 after:-inset-y-2.5 text-left text-xs rounded hover:underline underline-offset-4 ${
             status === 'Atrasado' ? 'text-rose-700 font-medium' : status === 'Vence hoje' ? 'text-amber-800 font-medium' : 'text-slate-500'
           }`}
         >
           {meta.join(' · ') || 'Detalhes'}
-          <span aria-hidden="true" className="ml-1 opacity-0 group-hover:opacity-60 group-focus-within:opacity-60 transition-opacity duration-120">›</span>
+          <span aria-hidden="true" className="ml-1 opacity-60 sm:opacity-0 sm:group-hover:opacity-60 sm:group-focus-within:opacity-60 transition-opacity duration-120">›</span>
         </button>
       </div>
 

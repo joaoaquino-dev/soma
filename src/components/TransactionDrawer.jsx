@@ -3,6 +3,7 @@ import { formatBRL } from '../utils/currency';
 import { EXPENSE_TYPES, installmentTotal, money } from '../utils/finance';
 import { parseCardStatementWithAI } from '../lib/gemini';
 import MoneyInput from './MoneyInput';
+import Money from './Money';
 
 export default function TransactionDrawer({ row, income, onClose, onUpdate, onDelete }) {
   const dialog = useRef(null);
@@ -97,19 +98,29 @@ export default function TransactionDrawer({ row, income, onClose, onUpdate, onDe
             <h3 id="drawer-title" className="font-serif font-semibold text-brand-800 text-lg truncate">
               {row.name || 'Sem nome'}
             </h3>
-            <p className="text-xs text-slate-400">Repetição, vencimento e parcelamentos</p>
+            {!income && row.type === 'card' ? (
+              <p className="mt-1 text-xs text-slate-500">Fatura do mês</p>
+            ) : (
+              <p className="text-xs text-slate-500">Repetição, vencimento e parcelamentos</p>
+            )}
           </div>
           <button
             type="button"
             aria-label="Fechar detalhes"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center font-bold text-sm shrink-0"
+            className="w-11 h-11 -mr-2 rounded-full text-slate-500 hover:bg-slate-100 flex items-center justify-center text-sm shrink-0 transition-colors duration-120"
           >
             ✕
           </button>
         </div>
 
-        <div className="space-y-3.5">
+        {!income && row.type === 'card' && (
+          <p className="-mt-2 mb-4 text-4xl font-medium leading-none text-slate-900">
+            <Money value={row.value} centsClass="text-[0.55em] text-slate-500 font-normal" />
+          </p>
+        )}
+
+        <div className="flex flex-col gap-3.5">
           {income ? (
             <label className="flex items-center gap-3 p-3 bg-brand-50 rounded-xl cursor-pointer">
               <input
@@ -181,7 +192,7 @@ export default function TransactionDrawer({ row, income, onClose, onUpdate, onDe
           )}
 
           {!income && row.type === 'card' && (
-            <div className="space-y-3 border-t border-slate-100 pt-3">
+            <div className="order-first space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-slate-700">Compras no cartão</span>
                 <span className="text-xs text-slate-500 tabular-nums">
@@ -192,13 +203,13 @@ export default function TransactionDrawer({ row, income, onClose, onUpdate, onDe
               <div>
                 <button
                   type="button"
-                  className="text-xs font-semibold text-brand-600 hover:underline"
+                  className={addingPurchase ? 'btn-secondary w-full min-h-11 text-sm' : 'btn-primary w-full min-h-12 text-sm font-semibold'}
                   onClick={() => {
                     setAddingPurchase(!addingPurchase);
                     setAddedFeedback('');
                   }}
                 >
-                  {addingPurchase ? 'Cancelar soma' : '+ Somar compra avulsa na fatura'}
+                  {addingPurchase ? 'Cancelar' : '+ Somar compra na fatura'}
                 </button>
                 {addingPurchase && (
                   <form
